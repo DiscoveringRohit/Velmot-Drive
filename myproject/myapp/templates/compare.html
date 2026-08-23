@@ -1,0 +1,268 @@
+{% extends 'base.html' %}
+{% load static %}
+
+{% block title %}Compare Cars - Side-by-Side Specifications & Prices | Velmot Drive{% endblock %}
+
+{% block body %}
+  <!-- HEADER -->
+  <header class="navbar-header" id="main-header">
+    <div class="container navbar-container">
+      <a href="{% url 'home' %}" class="navbar-logo" id="site-logo">
+        <img src="{% static 'images/logo.png' %}" alt="Velmot Drive Logo">
+      </a>
+
+      <input type="checkbox" id="nav-toggle" class="nav-toggle-checkbox">
+      <label for="nav-toggle" class="hamburger-menu" id="hamburger-icon" aria-label="Toggle navigation">
+        <span class="bar"></span>
+        <span class="bar"></span>
+        <span class="bar"></span>
+      </label>
+
+      <nav class="nav-menu" id="nav-menu">
+        <ul class="nav-list">
+          <li class="nav-item"><a href="{% url 'home' %}" class="nav-link">New Cars</a></li>
+          <li class="nav-item"><a href="{% url 'usedCar' %}" class="nav-link">Used Cars</a></li>
+          <li class="nav-item"><a href="{% url 'compare' %}" class="nav-link active">Compare</a></li>
+          <li class="nav-item"><a href="{% url 'news' %}" class="nav-link">News</a></li>
+          <li class="nav-item"><a href="{% url 'more' %}" class="nav-link">More</a></li>
+          <li class="nav-item"><a href="{% url 'about' %}" class="nav-link">About</a></li>
+          <li class="nav-item"><a href="{% url 'contact' %}" class="nav-link">Contact</a></li>
+          {% if user.is_staff %}
+            <li class="nav-item"><a href="{% url 'employee_dashboard' %}" class="nav-link portal-badge employee-portal">Employee Portal</a></li>
+          {% endif %}
+          {% if user.is_superuser %}
+            <li class="nav-item"><a href="{% url 'admin_dashboard' %}" class="nav-link portal-badge admin-portal">Admin Dashboard</a></li>
+          {% endif %}
+        </ul>
+
+        <div class="nav-actions">
+          <div class="location-selector" id="location-select-box">
+            <svg class="location-icon" xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+              <path d="M12 2a8 8 0 0 0-8 8c0 5.25 8 12 8 12s8-6.75 8-12a8 8 0 0 0-8-8z"/>
+              <circle cx="12" cy="10" r="3"/>
+            </svg>
+            <select id="location-dropdown" aria-label="Select Location">
+              <option value="mumbai">Mumbai</option>
+              <option value="delhi">New Delhi</option>
+              <option value="bangalore">Bangalore</option>
+              <option value="hyderabad">Hyderabad</option>
+              <option value="pune">Pune</option>
+            </select>
+          </div>
+          {% if user.is_authenticated %}
+            <a href="{% url 'logout' %}" class="btn-login">Logout</a>
+          {% else %}
+            <a href="{% url 'login' %}" class="btn-login">Login</a>
+          {% endif %}
+        </div>
+      </nav>
+    </div>
+  </header>
+
+  <!-- PAGE HERO -->
+  <section class="page-banner">
+    <div class="container page-banner-container">
+      <div class="banner-badge">📊 Unbiased Data Comparison</div>
+      <h1 class="page-title">Side-by-Side <span class="highlight-text">Car Comparison</span></h1>
+      <p class="page-subtitle">Compare prices, engine power, mileage, safety ratings, and features side-by-side.</p>
+    </div>
+  </section>
+
+  <!-- COMPARISON CONTAINER -->
+  <section class="section-padding" style="background: #F8FAFC;">
+    <div class="container">
+      
+      <!-- COMPARISON MATRIX CARD -->
+      <div class="dashboard-card shadow-sm">
+        <div class="compare-selector-row">
+          <div class="compare-selector-col">
+            <label class="filter-label">Select First Vehicle</label>
+            <select id="car-select-1" class="filter-select" onchange="updateComparison()">
+              <option value="creta">Hyundai Creta 2026</option>
+              <option value="nexon">Tata Nexon</option>
+              <option value="scorpio">Mahindra Scorpio-N</option>
+              <option value="city">Honda City 5th Gen</option>
+            </select>
+          </div>
+
+          <div class="vs-badge-circle">VS</div>
+
+          <div class="compare-selector-col">
+            <label class="filter-label">Select Second Vehicle</label>
+            <select id="car-select-2" class="filter-select" onchange="updateComparison()">
+              <option value="nexon">Tata Nexon</option>
+              <option value="creta">Hyundai Creta 2026</option>
+              <option value="scorpio">Mahindra Scorpio-N</option>
+              <option value="city">Honda City 5th Gen</option>
+            </select>
+          </div>
+        </div>
+
+        <!-- MATRIX TABLE -->
+        <div class="table-responsive mt-4">
+          <table class="custom-table compare-table">
+            <thead>
+              <tr>
+                <th style="width: 25%;">Specification Feature</th>
+                <th style="width: 37.5%; text-align: center;" id="th-car-1">Hyundai Creta</th>
+                <th style="width: 37.5%; text-align: center;" id="th-car-2">Tata Nexon</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr>
+                <td><strong>Ex-Showroom Price</strong></td>
+                <td class="text-center"><strong class="highlight-price" id="val-price-1">₹ 11.00 - 20.15 Lakh</strong></td>
+                <td class="text-center"><strong class="highlight-price" id="val-price-2">₹ 8.15 - 15.80 Lakh</strong></td>
+              </tr>
+              <tr>
+                <td><strong>Engine Displacement</strong></td>
+                <td class="text-center" id="val-engine-1">1497 cc (1.5L Turbo)</td>
+                <td class="text-center" id="val-engine-2">1199 cc (1.2L Turbo)</td>
+              </tr>
+              <tr>
+                <td><strong>Max Power Output</strong></td>
+                <td class="text-center" id="val-power-1">158 bhp @ 5500 rpm</td>
+                <td class="text-center" id="val-power-2">118 bhp @ 5500 rpm</td>
+              </tr>
+              <tr>
+                <td><strong>ARAi Mileage</strong></td>
+                <td class="text-center" id="val-mileage-1">18.4 kmpl</td>
+                <td class="text-center" id="val-mileage-2">17.0 kmpl</td>
+              </tr>
+              <tr>
+                <td><strong>Global NCAP Safety Rating</strong></td>
+                <td class="text-center" id="val-safety-1">⭐⭐⭐⭐ (4 Stars)</td>
+                <td class="text-center" id="val-safety-2">⭐⭐⭐⭐⭐ (5 Stars Winner)</td>
+              </tr>
+              <tr>
+                <td><strong>Airbags Count</strong></td>
+                <td class="text-center" id="val-airbags-1">6 Airbags (Standard)</td>
+                <td class="text-center" id="val-airbags-2">6 Airbags (Standard)</td>
+              </tr>
+              <tr>
+                <td><strong>Transmission Options</strong></td>
+                <td class="text-center" id="val-trans-1">6-Speed Manual / 7-DCT</td>
+                <td class="text-center" id="val-trans-2">6-Speed Manual / 7-DCA</td>
+              </tr>
+              <tr>
+                <td><strong>Sunroof</strong></td>
+                <td class="text-center" id="val-sunroof-1">Panoramic Sunroof</td>
+                <td class="text-center" id="val-sunroof-2">Voice Assisted Sunroof</td>
+              </tr>
+              <tr>
+                <td><strong>Action CTA</strong></td>
+                <td class="text-center">
+                  <a href="{% url 'contact' %}" class="btn-card-action">Book Creta</a>
+                </td>
+                <td class="text-center">
+                  <a href="{% url 'contact' %}" class="btn-card-action">Book Nexon</a>
+                </td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+
+        <!-- EXPERT VERDICT -->
+        <div class="expert-verdict-box mt-4">
+          <h3>🏆 Expert Comparison Verdict</h3>
+          <p id="verdict-text">
+            <strong>Hyundai Creta</strong> offers a slightly smoother engine performance and panoramic sunroof experience, while <strong>Tata Nexon</strong> provides unbeatable 5-Star NCAP safety scores at an attractive lower entry price.
+          </p>
+        </div>
+
+      </div>
+
+    </div>
+  </section>
+
+  <!-- JS FOR LIVE MATRIX UPDATES -->
+  <script>
+    const carData = {
+      creta: {
+        name: "Hyundai Creta 2026",
+        price: "₹ 11.00 - 20.15 Lakh",
+        engine: "1497 cc (1.5L Turbo)",
+        power: "158 bhp @ 5500 rpm",
+        mileage: "18.4 kmpl",
+        safety: "⭐⭐⭐⭐ (4 Stars)",
+        airbags: "6 Airbags (Standard)",
+        trans: "6-Speed Manual / 7-DCT",
+        sunroof: "Panoramic Sunroof",
+        verdict: "Hyundai Creta offers superior cabin luxury and panoramic sunroof, making it ideal for highway cruising."
+      },
+      nexon: {
+        name: "Tata Nexon",
+        price: "₹ 8.15 - 15.80 Lakh",
+        engine: "1199 cc (1.2L Turbo)",
+        power: "118 bhp @ 5500 rpm",
+        mileage: "17.0 kmpl",
+        safety: "⭐⭐⭐⭐⭐ (5 Stars Winner)",
+        airbags: "6 Airbags (Standard)",
+        trans: "6-Speed Manual / 7-DCA",
+        sunroof: "Voice Assisted Sunroof",
+        verdict: "Tata Nexon leads in structural safety ratings and offers budget-friendly turbo performance."
+      },
+      scorpio: {
+        name: "Mahindra Scorpio-N",
+        price: "₹ 13.85 - 24.54 Lakh",
+        engine: "2184 cc (2.2L mHawk)",
+        power: "172 bhp @ 3500 rpm",
+        mileage: "15.2 kmpl",
+        safety: "⭐⭐⭐⭐⭐ (5 Stars Winner)",
+        airbags: "6 Airbags (Standard)",
+        trans: "6-Speed Manual / 6-AT 4x4",
+        sunroof: "Electric Sunroof",
+        verdict: "Mahindra Scorpio-N is a rugged 4x4 SUV built for tough terrains with powerful diesel muscle."
+      },
+      city: {
+        name: "Honda City 5th Gen",
+        price: "₹ 12.08 - 16.35 Lakh",
+        engine: "1498 cc (1.5L i-VTEC)",
+        power: "119 bhp @ 6600 rpm",
+        mileage: "18.4 kmpl",
+        safety: "⭐⭐⭐⭐⭐ (5 Stars Winner)",
+        airbags: "6 Airbags (Standard)",
+        trans: "6-Speed Manual / CVT",
+        sunroof: "Electric Sunroof",
+        verdict: "Honda City remains the ultimate benchmark sedan for rear seat comfort, refined i-VTEC engine, and ADAS."
+      }
+    };
+
+    function updateComparison() {
+      const c1Key = document.getElementById('car-select-1').value;
+      const c2Key = document.getElementById('car-select-2').value;
+
+      const c1 = carData[c1Key];
+      const c2 = carData[c2Key];
+
+      document.getElementById('th-car-1').innerText = c1.name;
+      document.getElementById('th-car-2').innerText = c2.name;
+
+      document.getElementById('val-price-1').innerText = c1.price;
+      document.getElementById('val-price-2').innerText = c2.price;
+
+      document.getElementById('val-engine-1').innerText = c1.engine;
+      document.getElementById('val-engine-2').innerText = c2.engine;
+
+      document.getElementById('val-power-1').innerText = c1.power;
+      document.getElementById('val-power-2').innerText = c2.power;
+
+      document.getElementById('val-mileage-1').innerText = c1.mileage;
+      document.getElementById('val-mileage-2').innerText = c2.mileage;
+
+      document.getElementById('val-safety-1').innerText = c1.safety;
+      document.getElementById('val-safety-2').innerText = c2.safety;
+
+      document.getElementById('val-airbags-1').innerText = c1.airbags;
+      document.getElementById('val-airbags-2').innerText = c2.airbags;
+
+      document.getElementById('val-trans-1').innerText = c1.trans;
+      document.getElementById('val-trans-2').innerText = c2.trans;
+
+      document.getElementById('val-sunroof-1').innerText = c1.sunroof;
+      document.getElementById('val-sunroof-2').innerText = c2.sunroof;
+
+      document.getElementById('verdict-text').innerHTML = `Comparing <strong>${c1.name}</strong> vs <strong>${c2.name}</strong>: ${c1.verdict} Meanwhile, ${c2.verdict}`;
+    }
+  </script>
+{% endblock %}

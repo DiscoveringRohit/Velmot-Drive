@@ -1,0 +1,350 @@
+{% extends 'base.html' %}
+{% load static %}
+
+{% block title %}Used Cars for Sale - Verified Pre-Owned Vehicles | Velmot Drive{% endblock %}
+
+{% block body %}
+  <!-- HEADER -->
+  <header class="navbar-header" id="main-header">
+    <div class="container navbar-container">
+      <a href="{% url 'home' %}" class="navbar-logo" id="site-logo">
+        <img src="{% static 'images/logo.png' %}" alt="Velmot Drive Logo">
+      </a>
+
+      <input type="checkbox" id="nav-toggle" class="nav-toggle-checkbox">
+      <label for="nav-toggle" class="hamburger-menu" id="hamburger-icon" aria-label="Toggle navigation">
+        <span class="bar"></span>
+        <span class="bar"></span>
+        <span class="bar"></span>
+      </label>
+
+      <nav class="nav-menu" id="nav-menu">
+        <ul class="nav-list">
+          <li class="nav-item"><a href="{% url 'home' %}" class="nav-link">New Cars</a></li>
+          <li class="nav-item"><a href="{% url 'usedCar' %}" class="nav-link active">Used Cars</a></li>
+          <li class="nav-item"><a href="{% url 'compare' %}" class="nav-link">Compare</a></li>
+          <li class="nav-item"><a href="{% url 'news' %}" class="nav-link">News</a></li>
+          <li class="nav-item"><a href="{% url 'more' %}" class="nav-link">More</a></li>
+          <li class="nav-item"><a href="{% url 'about' %}" class="nav-link">About</a></li>
+          <li class="nav-item"><a href="{% url 'contact' %}" class="nav-link">Contact</a></li>
+          {% if user.is_staff %}
+            <li class="nav-item"><a href="{% url 'employee_dashboard' %}" class="nav-link portal-badge employee-portal">Employee Portal</a></li>
+          {% endif %}
+          {% if user.is_superuser %}
+            <li class="nav-item"><a href="{% url 'admin_dashboard' %}" class="nav-link portal-badge admin-portal">Admin Dashboard</a></li>
+          {% endif %}
+        </ul>
+
+        <div class="nav-actions">
+          <div class="location-selector" id="location-select-box">
+            <svg class="location-icon" xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+              <path d="M12 2a8 8 0 0 0-8 8c0 5.25 8 12 8 12s8-6.75 8-12a8 8 0 0 0-8-8z"/>
+              <circle cx="12" cy="10" r="3"/>
+            </svg>
+            <select id="location-dropdown" aria-label="Select Location">
+              <option value="mumbai">Mumbai</option>
+              <option value="delhi">New Delhi</option>
+              <option value="bangalore">Bangalore</option>
+              <option value="hyderabad">Hyderabad</option>
+              <option value="pune">Pune</option>
+              <option value="Ranchi">Ranchi</option>
+            </select>
+          </div>
+          {% if user.is_authenticated %}
+            <a href="{% url 'logout' %}" class="btn-login">Logout</a>
+          {% else %}
+            <a href="{% url 'login' %}" class="btn-login">Login</a>
+          {% endif %}
+        </div>
+      </nav>
+    </div>
+  </header>
+
+  <!-- PAGE HERO BANNER -->
+  <section class="page-banner">
+    <div class="container page-banner-container">
+      <div class="banner-badge">🛡️ 200-Point Inspected &amp; Guaranteed</div>
+      <h1 class="page-title">Certified <span class="highlight-text">Used Cars for Sale</span></h1>
+      <p class="page-subtitle">Browse 10,000+ verified pre-owned cars with 7-day money back guarantee and instant loans.</p>
+    </div>
+  </section>
+
+  <!-- USED CARS MAIN WRAPPER -->
+  <section class="section-padding" style="background: #F8FAFC;">
+    <div class="container">
+      <div class="used-cars-layout">
+
+        <!-- FILTER SIDEBAR -->
+        <aside class="filter-sidebar">
+          <div class="sidebar-header">
+            <h3>🔍 Filter Used Cars</h3>
+            <button type="button" class="btn-reset" onclick="resetFilters()">Reset All</button>
+          </div>
+
+          <!-- Search Filter -->
+          <div class="filter-group">
+            <label class="filter-label">Search Model / Brand</label>
+            <input type="text" id="used-search-input" placeholder="e.g. Swift, City, Brezza..." class="filter-input-text" onkeyup="filterCars()">
+          </div>
+
+          <!-- Budget Range Filter -->
+          <div class="filter-group">
+            <label class="filter-label">Max Budget (Lakhs)</label>
+            <div class="slider-label-row mb-1">
+              <span id="budget-val">₹ 15 Lakhs</span>
+            </div>
+            <input type="range" id="filter-budget" min="2" max="30" step="1" value="15" class="custom-range" oninput="filterCars()">
+          </div>
+
+          <!-- Fuel Type -->
+          <div class="filter-group">
+            <label class="filter-label">Fuel Type</label>
+            <div class="checkbox-list">
+              <label class="checkbox-item"><input type="checkbox" value="Petrol" class="fuel-chk" onchange="filterCars()"> Petrol</label>
+              <label class="checkbox-item"><input type="checkbox" value="Diesel" class="fuel-chk" onchange="filterCars()"> Diesel</label>
+              <label class="checkbox-item"><input type="checkbox" value="CNG" class="fuel-chk" onchange="filterCars()"> CNG</label>
+              <label class="checkbox-item"><input type="checkbox" value="Electric" class="fuel-chk" onchange="filterCars()"> Electric</label>
+            </div>
+          </div>
+
+          <!-- Transmission -->
+          <div class="filter-group">
+            <label class="filter-label">Transmission</label>
+            <select id="filter-transmission" class="filter-select" onchange="filterCars()">
+              <option value="All">All Transmissions</option>
+              <option value="Manual">Manual</option>
+              <option value="Automatic">Automatic</option>
+            </select>
+          </div>
+        </aside>
+
+        <!-- CARS GRID LIST -->
+        <main class="used-cars-main">
+          <div class="results-bar">
+            <span id="results-count">Showing 6 Certified Pre-Owned Vehicles</span>
+            <div class="sort-box">
+              <span>Sort By:</span>
+              <select id="sort-select" class="sort-select" onchange="filterCars()">
+                <option value="popular">Popularity</option>
+                <option value="price-low">Price: Low to High</option>
+                <option value="price-high">Price: High to Low</option>
+                <option value="km-low">Kilometers: Low to High</option>
+              </select>
+            </div>
+          </div>
+
+          <div class="used-cars-grid" id="used-cars-container">
+            {% if used_cars %}
+              {% for car in used_cars %}
+                <div class="car-card used-car-item" data-brand="{{ car.car_name }} {{ car.brand }}" data-price="{{ car.price }}" data-fuel="{{ car.fuel_type }}" data-transmission="{{ car.transmission }}" data-km="{{ car.distance_run|default:0 }}">
+                  <div class="car-card-image">
+                    <span class="card-badge badge-green">Verified Listing</span>
+                    {% if car.get_photo_url %}
+                      <img src="{{ car.get_photo_url }}" alt="{{ car.car_name }}" onerror="this.onerror=null; this.src='{% static 'images/swift.png' %}';">
+                    {% else %}
+                      <img src="{% static 'images/swift.png' %}" alt="{{ car.car_name }}">
+                    {% endif %}
+
+                  </div>
+                  <div class="car-card-body">
+                    <h3 class="car-card-title">{{ car.car_name }} ({{ car.manufacture_year }})</h3>
+                    <div class="car-card-specs">
+                      {% if car.distance_run %}<span>KM: {{ car.distance_run }} km</span> • {% endif %}
+                      <span>⛽ {{ car.fuel_type }}</span> • <span>⚙️ {{ car.transmission }}</span> • <span>💺 {{ car.seats }} Seats</span>
+                    </div>
+                    <div class="location-tag">📍 {{ car.location }} {% if car.price_range_location %}• {{ car.price_range_location }}{% endif %}</div>
+                    <div class="car-card-price-row">
+                      <div class="price-box">
+                        <span class="price-amount">₹ {{ car.price }}</span>
+                      </div>
+                      <a href="{% url 'contact' %}" class="btn-card-action">Contact Seller</a>
+                    </div>
+                  </div>
+                </div>
+              {% endfor %}
+            {% endif %}
+
+            <!-- Car Card 1 -->
+            <div class="car-card used-car-item" data-brand="Maruti Swift" data-price="5.8" data-fuel="Petrol" data-transmission="Manual" data-km="32000">
+              <div class="car-card-image">
+                <span class="card-badge badge-green">Verified Quality</span>
+                <img src="{% static 'images/swift.png' %}" alt="Maruti Swift VXi">
+              </div>
+              <div class="car-card-body">
+                <h3 class="car-card-title">2021 Maruti Swift VXi</h3>
+                <div class="car-card-specs">
+                  <span>🛣️ 32,000 km</span> • <span>⛽ Petrol</span> • <span>👤 1st Owner</span>
+                </div>
+                <div class="location-tag">📍 Mumbai • Inspected</div>
+                <div class="car-card-price-row">
+                  <div class="price-box">
+                    <span class="price-amount">₹ 5.80 Lakh</span>
+                    <span class="price-emi">EMI @ ₹6,800/mo</span>
+                  </div>
+                  <a href="{% url 'contact' %}" class="btn-card-action">Contact Seller</a>
+                </div>
+              </div>
+            </div>
+
+            <!-- Car Card 2 -->
+            <div class="car-card used-car-item" data-brand="Hyundai Verna" data-price="8.4" data-fuel="Diesel" data-transmission="Automatic" data-km="45000">
+              <div class="car-card-image">
+                <span class="card-badge">7-Day Return</span>
+                <img src="{% static 'images/verna.png' %}" alt="Hyundai Verna SX">
+              </div>
+              <div class="car-card-body">
+                <h3 class="car-card-title">2020 Hyundai Verna SX (O)</h3>
+                <div class="car-card-specs">
+                  <span>🛣️ 45,000 km</span> • <span>⛽ Diesel</span> • <span>⚙️ Automatic</span>
+                </div>
+                <div class="location-tag">📍 New Delhi • Inspected</div>
+                <div class="car-card-price-row">
+                  <div class="price-box">
+                    <span class="price-amount">₹ 8.40 Lakh</span>
+                    <span class="price-emi">EMI @ ₹9,900/mo</span>
+                  </div>
+                  <a href="{% url 'contact' %}" class="btn-card-action">Contact Seller</a>
+                </div>
+              </div>
+            </div>
+
+            <!-- Car Card 3 -->
+            <div class="car-card used-car-item" data-brand="Honda City" data-price="9.2" data-fuel="Petrol" data-transmission="Manual" data-km="28000">
+              <div class="car-card-image">
+                <span class="card-badge badge-green">Verified Quality</span>
+                <img src="{% static 'images/city.png' %}" alt="Honda City VX">
+              </div>
+              <div class="car-card-body">
+                <h3 class="car-card-title">2022 Honda City VX i-VTEC</h3>
+                <div class="car-card-specs">
+                  <span>🛣️ 28,000 km</span> • <span>⛽ Petrol</span> • <span>👤 1st Owner</span>
+                </div>
+                <div class="location-tag">📍 Bangalore • Inspected</div>
+                <div class="car-card-price-row">
+                  <div class="price-box">
+                    <span class="price-amount">₹ 9.20 Lakh</span>
+                    <span class="price-emi">EMI @ ₹10,800/mo</span>
+                  </div>
+                  <a href="{% url 'contact' %}" class="btn-card-action">Contact Seller</a>
+                </div>
+              </div>
+            </div>
+
+            <!-- Car Card 4 -->
+            <div class="car-card used-car-item" data-brand="Tata Harrier" data-price="13.5" data-fuel="Diesel" data-transmission="Automatic" data-km="38000">
+              <div class="car-card-image">
+                <span class="card-badge badge-orange">Top SUV</span>
+                <img src="{% static 'images/harrier.png' %}" alt="Tata Harrier XZA">
+              </div>
+              <div class="car-card-body">
+                <h3 class="car-card-title">2021 Tata Harrier XZA+</h3>
+                <div class="car-card-specs">
+                  <span>🛣️ 38,000 km</span> • <span>⛽ Diesel</span> • <span>⚙️ Automatic</span>
+                </div>
+                <div class="location-tag">📍 Pune • Inspected</div>
+                <div class="car-card-price-row">
+                  <div class="price-box">
+                    <span class="price-amount">₹ 13.50 Lakh</span>
+                    <span class="price-emi">EMI @ ₹15,900/mo</span>
+                  </div>
+                  <a href="{% url 'contact' %}" class="btn-card-action">Contact Seller</a>
+                </div>
+              </div>
+            </div>
+
+            <!-- Car Card 5 -->
+            <div class="car-card used-car-item" data-brand="Toyota Fortuner" data-price="24.0" data-fuel="Diesel" data-transmission="Automatic" data-km="52000">
+              <div class="car-card-image">
+                <span class="card-badge">Premium SUV</span>
+                <img src="{% static 'images/fortuner.png' %}" alt="Toyota Fortuner 4x4">
+              </div>
+              <div class="car-card-body">
+                <h3 class="car-card-title">2019 Toyota Fortuner 2.8 4x4</h3>
+                <div class="car-card-specs">
+                  <span>🛣️ 52,000 km</span> • <span>⛽ Diesel</span> • <span>⚙️ Automatic</span>
+                </div>
+                <div class="location-tag">📍 Hyderabad • Inspected</div>
+                <div class="car-card-price-row">
+                  <div class="price-box">
+                    <span class="price-amount">₹ 24.00 Lakh</span>
+                    <span class="price-emi">EMI @ ₹28,500/mo</span>
+                  </div>
+                  <a href="{% url 'contact' %}" class="btn-card-action">Contact Seller</a>
+                </div>
+              </div>
+            </div>
+
+            <!-- Car Card 6 -->
+            <div class="car-card used-car-item" data-brand="Tata Nexon EV" data-price="11.8" data-fuel="Electric" data-transmission="Automatic" data-km="21000">
+              <div class="car-card-image">
+                <span class="card-badge badge-green">Zero Emission</span>
+                <img src="{% static 'images/nexon_ev.png' %}" alt="Tata Nexon EV Prime">
+              </div>
+              <div class="car-card-body">
+                <h3 class="car-card-title">2022 Tata Nexon EV Prime</h3>
+                <div class="car-card-specs">
+                  <span>🛣️ 21,000 km</span> • <span>⚡ Electric</span> • <span>👤 1st Owner</span>
+                </div>
+                <div class="location-tag">📍 Mumbai • Inspected</div>
+                <div class="car-card-price-row">
+                  <div class="price-box">
+                    <span class="price-amount">₹ 11.80 Lakh</span>
+                    <span class="price-emi">EMI @ ₹13,900/mo</span>
+                  </div>
+                  <a href="{% url 'contact' %}" class="btn-card-action">Contact Seller</a>
+                </div>
+              </div>
+            </div>
+
+          </div>
+        </main>
+
+      </div>
+    </div>
+  </section>
+
+  <!-- JS FOR FILTERING -->
+  <script>
+    function filterCars() {
+      const search = document.getElementById('used-search-input').value.toLowerCase();
+      const maxBudget = parseFloat(document.getElementById('filter-budget').value);
+      document.getElementById('budget-val').innerText = '₹ ' + maxBudget + ' Lakhs';
+
+      const trans = document.getElementById('filter-transmission').value;
+
+      const checkedFuel = Array.from(document.querySelectorAll('.fuel-chk:checked')).map(cb => cb.value);
+
+      const items = document.querySelectorAll('.used-car-item');
+      let visibleCount = 0;
+
+      items.forEach(item => {
+        const brand = item.getAttribute('data-brand').toLowerCase();
+        const price = parseFloat(item.getAttribute('data-price'));
+        const fuel = item.getAttribute('data-fuel');
+        const transmission = item.getAttribute('data-transmission');
+
+        const matchesSearch = brand.includes(search);
+        const matchesPrice = price <= maxBudget;
+        const matchesTrans = trans === 'All' || transmission === trans;
+        const matchesFuel = checkedFuel.length === 0 || checkedFuel.includes(fuel);
+
+        if (matchesSearch && matchesPrice && matchesTrans && matchesFuel) {
+          item.style.display = 'block';
+          visibleCount++;
+        } else {
+          item.style.display = 'none';
+        }
+      });
+
+      document.getElementById('results-count').innerText = `Showing ${visibleCount} Certified Pre-Owned Vehicles`;
+    }
+
+    function resetFilters() {
+      document.getElementById('used-search-input').value = '';
+      document.getElementById('filter-budget').value = 30;
+      document.getElementById('filter-transmission').value = 'All';
+      document.querySelectorAll('.fuel-chk').forEach(cb => cb.checked = false);
+      filterCars();
+    }
+  </script>
+{% endblock %}

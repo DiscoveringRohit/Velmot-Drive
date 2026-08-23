@@ -1,0 +1,1671 @@
+{% extends 'base.html' %}
+{% load static %}
+
+{% block title %}Employee Dashboard - Car Listing & Inventory Portal{% endblock %}
+
+{% block body %}
+  <!-- INLINE GUARANTEED SAAS STYLING FOR EMPLOYEE DASHBOARD & MODAL -->
+  <style>
+    /* ==========================================================================
+       2026 AUTOMOTIVE SAAS DASHBOARD MODAL & FORM ARCHITECTURE
+       ========================================================================== */
+
+    /* Scoped reset for modal inputs and controls */
+    #addCarModal *, [id^="editCarModal"] * {
+      box-sizing: border-box !important;
+    }
+
+    .modal-overlay {
+      position: fixed !important;
+      top: 0 !important;
+      left: 0 !important;
+      right: 0 !important;
+      bottom: 0 !important;
+      width: 100vw !important;
+      height: 100vh !important;
+      background: rgba(15, 23, 42, 0.75) !important;
+      backdrop-filter: blur(12px) !important;
+      -webkit-backdrop-filter: blur(12px) !important;
+      z-index: 99999 !important;
+      display: flex !important;
+      align-items: center !important;
+      justify-content: center !important;
+      opacity: 0 !important;
+      pointer-events: none !important;
+      transition: opacity 0.3s ease !important;
+      padding: 1.5rem !important;
+    }
+
+    .modal-overlay.active {
+      opacity: 1 !important;
+      pointer-events: auto !important;
+    }
+
+    .modal-card {
+      background: #F8FAFC !important;
+      width: 100% !important;
+      max-width: 1080px !important;
+      max-height: 92vh !important;
+      overflow-y: auto !important;
+      border-radius: 24px !important;
+      box-shadow: 0 25px 60px -15px rgba(15, 23, 42, 0.35) !important;
+      padding: 0 !important;
+      border: 1px solid #E2E8F0 !important;
+      transform: translateY(24px) !important;
+      transition: transform 0.3s ease !important;
+      display: flex !important;
+      flex-direction: column !important;
+    }
+
+    .modal-overlay.active .modal-card {
+      transform: translateY(0) !important;
+    }
+
+    /* Top Breadcrumb Bar */
+    .modal-top-bar {
+      display: flex !important;
+      align-items: center !important;
+      justify-content: space-between !important;
+      padding: 16px 32px !important;
+      background: #1E1B4B !important;
+      border-top-left-radius: 24px !important;
+      border-top-right-radius: 24px !important;
+      border-bottom: 1px solid rgba(255, 255, 255, 0.1) !important;
+    }
+
+    .breadcrumb-trail {
+      display: flex !important;
+      align-items: center !important;
+      gap: 8px !important;
+      font-size: 0.82rem !important;
+      color: #94A3B8 !important;
+      font-weight: 500 !important;
+    }
+
+    .breadcrumb-trail .crumb-sep {
+      color: #64748B !important;
+    }
+
+    .breadcrumb-trail .crumb.active {
+      color: #38BDF8 !important;
+      font-weight: 600 !important;
+    }
+
+    .header-badges {
+      display: flex !important;
+      align-items: center !important;
+      gap: 12px !important;
+    }
+
+    .status-badge {
+      padding: 4px 10px !important;
+      border-radius: 20px !important;
+      font-size: 0.75rem !important;
+      font-weight: 700 !important;
+      letter-spacing: 0.03em !important;
+      text-transform: uppercase !important;
+    }
+
+    .draft-badge {
+      background: rgba(255, 255, 255, 0.12) !important;
+      color: #E2E8F0 !important;
+      border: 1px solid rgba(255, 255, 255, 0.2) !important;
+    }
+
+    .edit-badge {
+      background: rgba(56, 189, 248, 0.2) !important;
+      color: #38BDF8 !important;
+      border: 1px solid rgba(56, 189, 248, 0.4) !important;
+    }
+
+    .saved-text {
+      font-size: 0.78rem !important;
+      color: #94A3B8 !important;
+    }
+
+    .modal-close-btn {
+      background: rgba(255, 255, 255, 0.1) !important;
+      border: 1px solid rgba(255, 255, 255, 0.2) !important;
+      width: 32px !important;
+      height: 32px !important;
+      border-radius: 50% !important;
+      font-size: 1.25rem !important;
+      color: #FFFFFF !important;
+      cursor: pointer !important;
+      display: flex !important;
+      align-items: center !important;
+      justify-content: center !important;
+      line-height: 1 !important;
+      transition: all 0.2s ease !important;
+    }
+
+    .modal-close-btn:hover {
+      background: rgba(255, 255, 255, 0.25) !important;
+      transform: scale(1.05) !important;
+    }
+
+    /* Modal Hero Header */
+    .modal-hero-header {
+      background: linear-gradient(135deg, #1E1B4B 0%, #312E81 60%, #4338CA 100%) !important;
+      padding: 24px 32px !important;
+      color: #FFFFFF !important;
+      border-bottom: 1px solid #E2E8F0 !important;
+    }
+
+    .hero-header-content {
+      display: flex !important;
+      align-items: center !important;
+      gap: 16px !important;
+    }
+
+    .header-icon-container {
+      width: 52px !important;
+      height: 52px !important;
+      border-radius: 14px !important;
+      background: rgba(255, 255, 255, 0.15) !important;
+      backdrop-filter: blur(4px) !important;
+      border: 1px solid rgba(255, 255, 255, 0.25) !important;
+      display: flex !important;
+      align-items: center !important;
+      justify-content: center !important;
+      font-size: 1.6rem !important;
+      flex-shrink: 0 !important;
+      box-shadow: 0 8px 20px rgba(0, 0, 0, 0.15) !important;
+    }
+
+    .modal-title {
+      font-size: 1.65rem !important;
+      font-weight: 800 !important;
+      color: #FFFFFF !important;
+      margin: 0 !important;
+      letter-spacing: -0.02em !important;
+    }
+
+    .modal-sub {
+      font-size: 0.92rem !important;
+      color: #C7D2FE !important;
+      margin-top: 4px !important;
+    }
+
+    /* Form Container & Elevated Section Cards */
+    .car-listing-form {
+      padding: 8px 0 0 0 !important;
+      width: 100% !important;
+    }
+
+    .form-card-section {
+      background: #FFFFFF !important;
+      border-radius: 18px !important;
+      border: 1px solid #E2E8F0 !important;
+      box-shadow: 0 4px 20px rgba(15, 23, 42, 0.06) !important;
+      padding: 24px !important;
+      margin: 20px 32px !important;
+      display: block !important;
+      box-sizing: border-box !important;
+      transition: all 0.25s ease !important;
+    }
+
+    .form-card-section:hover {
+      box-shadow: 0 8px 28px rgba(15, 23, 42, 0.09) !important;
+      border-color: #CBD5E1 !important;
+    }
+
+    .section-card-header {
+      display: flex !important;
+      align-items: center !important;
+      gap: 14px !important;
+    }
+
+    .section-icon-box {
+      width: 44px !important;
+      height: 44px !important;
+      border-radius: 12px !important;
+      display: flex !important;
+      align-items: center !important;
+      justify-content: center !important;
+      font-size: 1.35rem !important;
+      flex-shrink: 0 !important;
+    }
+
+    .icon-purple { background: #F3E8FF !important; color: #7E22CE !important; }
+    .icon-emerald { background: #ECFDF5 !important; color: #047857 !important; }
+    .icon-indigo { background: #EEF2FF !important; color: #4338CA !important; }
+    .icon-amber { background: #FFFBEB !important; color: #B45309 !important; }
+    .icon-amber-dark { background: #FEF3C7 !important; color: #D97706 !important; }
+    .icon-blue { background: #E0F2FE !important; color: #0369A1 !important; }
+
+    .section-header-text {
+      flex: 1 !important;
+    }
+
+    .section-card-title {
+      font-size: 1.15rem !important;
+      font-weight: 700 !important;
+      color: #0F172A !important;
+      margin: 0 !important;
+    }
+
+    .section-card-sub {
+      font-size: 0.85rem !important;
+      color: #64748B !important;
+      margin-top: 2px !important;
+    }
+
+    .section-badge {
+      font-size: 0.72rem !important;
+      font-weight: 700 !important;
+      padding: 4px 10px !important;
+      border-radius: 20px !important;
+      text-transform: uppercase !important;
+      letter-spacing: 0.04em !important;
+    }
+
+    .required-badge {
+      background: #FEE2E2 !important;
+      color: #B91C1C !important;
+    }
+
+    .optional-badge {
+      background: #F1F5F9 !important;
+      color: #64748B !important;
+    }
+
+    .used-cars-badge {
+      background: #FEF3C7 !important;
+      color: #B45309 !important;
+    }
+
+    .section-card-divider {
+      height: 1px !important;
+      background: #F1F5F9 !important;
+      margin: 16px 0 20px 0 !important;
+    }
+
+    /* Hide ALL raw radio buttons inside condition-card-label */
+    .condition-card-label input[type="radio"],
+    input[type="radio"] {
+      display: none !important;
+      appearance: none !important;
+      -webkit-appearance: none !important;
+      opacity: 0 !important;
+      width: 0 !important;
+      height: 0 !important;
+      position: absolute !important;
+      pointer-events: none !important;
+    }
+
+    /* Drag & Drop Photo Upload Box */
+    .drag-drop-zone {
+      min-height: 220px !important;
+      border: 2px dashed #818CF8 !important;
+      background: linear-gradient(180deg, #F8FAFC 0%, #EEF2FF 100%) !important;
+      border-radius: 16px !important;
+      padding: 2.25rem 1.5rem !important;
+      text-align: center !important;
+      cursor: pointer !important;
+      transition: all 0.25s ease !important;
+      display: flex !important;
+      align-items: center !important;
+      justify-content: center !important;
+      position: relative !important;
+    }
+
+    .drag-drop-zone:hover {
+      border-color: #4F46E5 !important;
+      background: #EEF2FF !important;
+      transform: translateY(-2px) !important;
+      box-shadow: 0 8px 24px rgba(79, 70, 229, 0.12) !important;
+    }
+
+    .upload-icon-circle {
+      width: 58px !important;
+      height: 58px !important;
+      border-radius: 50% !important;
+      background: #FFFFFF !important;
+      box-shadow: 0 8px 20px rgba(99, 102, 241, 0.18) !important;
+      display: flex !important;
+      align-items: center !important;
+      justify-content: center !important;
+      font-size: 1.8rem !important;
+      margin: 0 auto 0.75rem auto !important;
+    }
+
+    .upload-title {
+      font-weight: 700 !important;
+      font-size: 1.05rem !important;
+      color: #1E293B !important;
+    }
+
+    .upload-subtitle {
+      font-size: 0.88rem !important;
+      color: #64748B !important;
+      margin-top: 4px !important;
+    }
+
+    .browse-link {
+      color: #4F46E5 !important;
+      font-weight: 700 !important;
+      text-decoration: underline !important;
+    }
+
+    .upload-preview-img {
+      max-height: 190px !important;
+      border-radius: 14px !important;
+      border: 2px solid #C7D2FE !important;
+      margin-bottom: 0.75rem !important;
+      object-fit: cover !important;
+      box-shadow: 0 8px 24px rgba(0, 0, 0, 0.12) !important;
+    }
+
+    .btn-remove-photo {
+      background: #FEE2E2 !important;
+      color: #DC2626 !important;
+      border: 1px solid #FCA5A5 !important;
+      padding: 0.5rem 1.1rem !important;
+      border-radius: 10px !important;
+      font-size: 0.85rem !important;
+      font-weight: 700 !important;
+      cursor: pointer !important;
+      transition: all 0.2s ease !important;
+      box-shadow: 0 2px 6px rgba(220, 38, 38, 0.15) !important;
+    }
+
+    .btn-remove-photo:hover {
+      background: #DC2626 !important;
+      color: #FFFFFF !important;
+    }
+
+    /* Vehicle Condition Cards */
+    .condition-cards-grid {
+      display: grid !important;
+      grid-template-columns: repeat(2, 1fr) !important;
+      gap: 1.25rem !important;
+    }
+
+    .condition-card-label {
+      cursor: pointer !important;
+      margin: 0 !important;
+      display: block !important;
+    }
+
+    .condition-card-content {
+      display: flex !important;
+      align-items: center !important;
+      gap: 1.1rem !important;
+      padding: 1.25rem 1.5rem !important;
+      border: 2px solid #E2E8F0 !important;
+      border-radius: 16px !important;
+      background: #FFFFFF !important;
+      transition: all 0.25s ease !important;
+      position: relative !important;
+    }
+
+    .condition-card-content:hover {
+      transform: translateY(-2px) !important;
+      border-color: #CBD5E1 !important;
+      box-shadow: 0 6px 18px rgba(0, 0, 0, 0.05) !important;
+    }
+
+    .card-badge-icon {
+      font-size: 1.75rem !important;
+    }
+
+    .card-text-box {
+      display: flex !important;
+      flex-direction: column !important;
+      flex: 1 !important;
+    }
+
+    .card-main-title {
+      font-weight: 700 !important;
+      font-size: 1.1rem !important;
+      color: #0F172A !important;
+    }
+
+    .card-sub-title {
+      font-size: 0.82rem !important;
+      color: #64748B !important;
+      margin-top: 2px !important;
+    }
+
+    .check-mark {
+      width: 26px !important;
+      height: 26px !important;
+      border-radius: 50% !important;
+      background: #F1F5F9 !important;
+      color: #94A3B8 !important;
+      display: flex !important;
+      align-items: center !important;
+      justify-content: center !important;
+      font-size: 0.9rem !important;
+      font-weight: 800 !important;
+      transition: all 0.25s ease !important;
+    }
+
+    .condition-card-label input[type="radio"]:checked + .new-card {
+      border-color: #4F46E5 !important;
+      background: #EEF2FF !important;
+      box-shadow: 0 8px 22px rgba(79, 70, 229, 0.18) !important;
+    }
+
+    .condition-card-label input[type="radio"]:checked + .used-card {
+      border-color: #F59E0B !important;
+      background: #FFFBEB !important;
+      box-shadow: 0 8px 22px rgba(245, 158, 11, 0.18) !important;
+    }
+
+    .condition-card-label input[type="radio"]:checked + .condition-card-content .check-mark {
+      background: #4F46E5 !important;
+      color: #FFFFFF !important;
+    }
+
+    .condition-card-label input[type="radio"]:checked + .used-card .check-mark {
+      background: #F59E0B !important;
+      color: #FFFFFF !important;
+    }
+
+    /* Form Controls & Override Native Styling */
+    .form-grid {
+      display: grid !important;
+      grid-template-columns: repeat(2, minmax(0, 1fr)) !important;
+      gap: 20px !important;
+    }
+
+    .form-group {
+      margin-bottom: 0 !important;
+    }
+
+    .form-group.full-width {
+      grid-column: span 2 !important;
+    }
+
+    .form-label {
+      display: block !important;
+      margin-bottom: 8px !important;
+      font-weight: 600 !important;
+      font-size: 14px !important;
+      color: #172033 !important;
+    }
+
+    .required-asterisk {
+      color: #EF4444 !important;
+      font-weight: 700 !important;
+    }
+
+    .form-input,
+    .form-select,
+    .form-textarea {
+      width: 100% !important;
+      height: 52px !important;
+      padding: 0 16px !important;
+      border: 1.5px solid #D8DEE9 !important;
+      border-radius: 12px !important;
+      background: #F9FAFC !important;
+      font-size: 15px !important;
+      color: #172033 !important;
+      outline: none !important;
+      transition: border-color .2s ease, box-shadow .2s ease, background .2s ease !important;
+      box-shadow: none !important;
+    }
+
+    .form-input:hover,
+    .form-select:hover,
+    .form-textarea:hover {
+      background: #FFFFFF !important;
+      border-color: #B8C2D3 !important;
+    }
+
+    .form-input:focus,
+    .form-select:focus,
+    .form-textarea:focus {
+      border-color: #4F46E5 !important;
+      background: #FFFFFF !important;
+      box-shadow: 0 0 0 4px rgba(79, 70, 229, 0.12) !important;
+      outline: none !important;
+    }
+
+    .form-textarea {
+      height: auto !important;
+      padding: 14px 16px !important;
+      min-height: 110px !important;
+      resize: vertical !important;
+    }
+
+    .form-textarea.large-textarea {
+      min-height: 130px !important;
+    }
+
+    /* Pricing Card Two-Column Grid */
+    .pricing-card-bg {
+      background: #FAF5FF !important;
+      border-color: #E9D5FF !important;
+    }
+
+    .pricing-two-column-grid {
+      display: grid !important;
+      grid-template-columns: 1fr 1.2fr !important;
+      gap: 20px !important;
+      align-items: start !important;
+    }
+
+    .pricing-primary-box {
+      background: #FFFFFF !important;
+      padding: 18px !important;
+      border-radius: 14px !important;
+      border: 1.5px solid #D8B4FE !important;
+      box-shadow: 0 4px 12px rgba(168, 85, 247, 0.08) !important;
+    }
+
+    .highlighted-price-input {
+      font-size: 1.15rem !important;
+      font-weight: 700 !important;
+      color: #6B21A8 !important;
+      border-color: #C084FC !important;
+    }
+
+    .currency-input-wrapper {
+      position: relative !important;
+      display: flex !important;
+      align-items: center !important;
+    }
+
+    .currency-symbol {
+      position: absolute !important;
+      left: 16px !important;
+      font-weight: 800 !important;
+      font-size: 1.2rem !important;
+      color: #7E22CE !important;
+      pointer-events: none !important;
+    }
+
+    .currency-input {
+      padding-left: 36px !important;
+    }
+
+    .pricing-location-box {
+      background: #FFFFFF !important;
+      padding: 18px !important;
+      border-radius: 14px !important;
+      border: 1px solid #E9D5FF !important;
+    }
+
+    /* Odometer Card */
+    .odometer-card-bg {
+      background: #FFFBEB !important;
+      border-color: #FDE68A !important;
+      margin-top: 20px !important;
+    }
+
+    .odometer-grid {
+      display: grid !important;
+      grid-template-columns: 1fr 1fr !important;
+      gap: 20px !important;
+      align-items: center !important;
+    }
+
+    .odometer-info-box {
+      display: flex !important;
+      align-items: flex-start !important;
+      gap: 10px !important;
+      background: #FFFFFF !important;
+      padding: 16px !important;
+      border-radius: 12px !important;
+      border: 1px solid #FCD34D !important;
+    }
+
+    .info-icon {
+      font-size: 1.2rem !important;
+    }
+
+    .info-text {
+      margin: 0 !important;
+      font-size: 0.85rem !important;
+      color: #92400E !important;
+      font-weight: 500 !important;
+      line-height: 1.4 !important;
+    }
+
+    /* Sticky Action Footer */
+    .sticky-form-footer {
+      position: sticky !important;
+      bottom: 0 !important;
+      background: #FFFFFF !important;
+      border-top: 1px solid #E2E8F0 !important;
+      padding: 16px 32px !important;
+      margin-top: 24px !important;
+      border-bottom-left-radius: 24px !important;
+      border-bottom-right-radius: 24px !important;
+      display: flex !important;
+      align-items: center !important;
+      justify-content: space-between !important;
+      box-shadow: 0 -8px 24px rgba(15, 23, 42, 0.08) !important;
+      z-index: 10 !important;
+    }
+
+    .footer-status-text {
+      font-size: 0.88rem !important;
+      color: #64748B !important;
+      font-weight: 500 !important;
+      display: flex !important;
+      align-items: center !important;
+      gap: 8px !important;
+    }
+
+    .status-dot {
+      width: 8px !important;
+      height: 8px !important;
+      border-radius: 50% !important;
+      background: #10B981 !important;
+      display: inline-block !important;
+    }
+
+    .footer-btn-group {
+      display: flex !important;
+      align-items: center !important;
+      gap: 14px !important;
+    }
+
+    .btn-secondary-cancel {
+      background: #F1F5F9 !important;
+      color: #475569 !important;
+      border: 1px solid #CBD5E1 !important;
+      border-radius: 12px !important;
+      height: 52px !important;
+      padding: 0 24px !important;
+      font-weight: 600 !important;
+      font-size: 15px !important;
+      cursor: pointer !important;
+      transition: all 0.2s ease !important;
+    }
+
+    .btn-secondary-cancel:hover {
+      background: #E2E8F0 !important;
+      color: #0F172A !important;
+    }
+
+    .btn-primary-submit {
+      background: linear-gradient(135deg, #4F46E5 0%, #2563EB 100%) !important;
+      color: #FFFFFF !important;
+      border: none !important;
+      border-radius: 12px !important;
+      padding: 14px 28px !important;
+      min-height: 52px !important;
+      font-weight: 700 !important;
+      font-size: 15px !important;
+      cursor: pointer !important;
+      transition: all 0.2s ease !important;
+      box-shadow: 0 8px 20px rgba(37, 99, 235, 0.20) !important;
+    }
+
+    .btn-primary-submit:hover {
+      transform: translateY(-2px) !important;
+      box-shadow: 0 12px 28px rgba(37, 99, 235, 0.28) !important;
+    }
+
+    @media (max-width: 768px) {
+      .modal-card {
+        max-width: 100% !important;
+        border-radius: 16px !important;
+      }
+
+      .form-card-section {
+        margin: 14px !important;
+        padding: 18px !important;
+      }
+
+      .form-grid, .pricing-two-column-grid, .odometer-grid {
+        grid-template-columns: 1fr !important;
+        gap: 16px !important;
+      }
+
+      .condition-cards-grid {
+        grid-template-columns: 1fr !important;
+      }
+
+      .sticky-form-footer {
+        flex-direction: column-reverse !important;
+        gap: 12px !important;
+        padding: 16px !important;
+      }
+
+      .footer-btn-group {
+        width: 100% !important;
+        flex-direction: column-reverse !important;
+      }
+
+      .btn-primary-submit,
+      .btn-secondary-cancel {
+        width: 100% !important;
+      }
+    }
+  </style>
+
+  <!-- HEADER -->
+  <header class="navbar-header" id="main-header">
+    <div class="container navbar-container">
+      <a href="{% url 'home' %}" class="navbar-logo" id="site-logo">
+        <img src="{% static 'images/logo.png' %}" alt="Velmot Drive Logo">
+      </a>
+
+      <input type="checkbox" id="nav-toggle" class="nav-toggle-checkbox">
+      <label for="nav-toggle" class="hamburger-menu" id="hamburger-icon" aria-label="Toggle navigation">
+        <span class="bar"></span>
+        <span class="bar"></span>
+        <span class="bar"></span> 
+      </label>
+
+      <nav class="nav-menu" id="nav-menu">
+        <ul class="nav-list">
+          <li class="nav-item"><a href="{% url 'home' %}" class="nav-link">New Cars</a></li>
+          <li class="nav-item"><a href="{% url 'usedCar' %}" class="nav-link">Used Cars</a></li>
+          <li class="nav-item"><a href="{% url 'compare' %}" class="nav-link">Compare</a></li>
+          <li class="nav-item"><a href="{% url 'news' %}" class="nav-link">News</a></li>
+          <li class="nav-item"><a href="{% url 'more' %}" class="nav-link">More</a></li>
+          <li class="nav-item"><a href="{% url 'contact' %}" class="nav-link">Contact</a></li>
+          {% if user.is_staff %}
+            <li class="nav-item"><a href="{% url 'employee_dashboard' %}" class="nav-link active portal-badge employee-portal">Employee Portal</a></li>
+          {% endif %}
+          {% if user.is_superuser %}
+            <li class="nav-item"><a href="{% url 'admin_dashboard' %}" class="nav-link portal-badge admin-portal">Admin Dashboard</a></li>
+          {% endif %}
+        </ul>
+
+        <div class="nav-actions">
+          <span class="user-greeting">Hi, {{ user.username }} (Staff)</span>
+          <a href="{% url 'logout' %}" class="btn-login">Logout</a>
+        </div>
+      </nav>
+    </div>
+  </header>
+
+  <!-- DASHBOARD CONTAINER -->
+  <div class="dashboard-wrapper">
+    <div class="container">
+
+      <!-- Header Banner -->
+      <div class="dashboard-banner">
+        <div>
+          <span class="badge-tag employee-tag">Employee Workspace</span>
+          <h1 class="dashboard-title">Car Listing & Inventory Dashboard</h1>
+          <p class="dashboard-sub">List new & used cars with detailed specs, price range by location, and manage customer inquiries.</p>
+        </div>
+        <div class="banner-right">
+          <button class="btn-add-car-hero" onclick="openAddCarModal()">🚀 List New / Old Car</button>
+          <span class="live-clock">📅 {% now "j F Y" %}</span>
+        </div>
+      </div>
+
+      <!-- Stat Cards -->
+      <div class="stats-grid">
+        <div class="stat-card">
+          <div class="stat-icon icon-cars">🚘</div>
+          <div class="stat-details">
+            <span class="stat-value">{{ total_cars }}</span>
+            <span class="stat-label">Total Listed Cars</span>
+          </div>
+        </div>
+
+        <div class="stat-card">
+          <div class="stat-icon icon-new">✨</div>
+          <div class="stat-details">
+            <span class="stat-value">{{ new_cars_count }}</span>
+            <span class="stat-label">New Cars Listed</span>
+          </div>
+        </div>
+
+        <div class="stat-card">
+          <div class="stat-icon icon-used">🏷️</div>
+          <div class="stat-details">
+            <span class="stat-value">{{ used_cars_count }}</span>
+            <span class="stat-label">Old/Used Cars</span>
+          </div>
+        </div>
+
+        <div class="stat-card">
+          <div class="stat-icon icon-inquiries">💬</div>
+          <div class="stat-details">
+            <span class="stat-value">{{ total_count }}</span>
+            <span class="stat-label">Client Inquiries</span>
+          </div>
+        </div>
+      </div>
+
+      <!-- Navigation Tabs -->
+      <div class="dashboard-nav-tabs">
+        <a href="{% url 'employee_dashboard' %}?tab=cars" class="dash-tab-btn {% if active_tab == 'cars' %}active{% endif %}">
+          🚗 Car Inventory & Listings ({{ total_cars }})
+        </a>
+        <a href="{% url 'employee_dashboard' %}?tab=inquiries" class="dash-tab-btn {% if active_tab == 'inquiries' %}active{% endif %}">
+          💬 Client Messages ({{ total_count }})
+        </a>
+      </div>
+
+      {% if active_tab == 'cars' %}
+        <!-- CAR LISTINGS SECTION -->
+        <div class="dashboard-card">
+          <div class="dashboard-card-header">
+            <div>
+              <h2 class="card-section-title">Car Inventory Management</h2>
+              <p class="card-sub-text">Add, edit, and review active vehicle listings shown across the website.</p>
+            </div>
+
+            <!-- Controls -->
+            <div class="controls-wrapper">
+              <form method="GET" action="{% url 'employee_dashboard' %}" class="search-filter-form">
+                <input type="hidden" name="tab" value="cars">
+                <input type="hidden" name="car_condition" value="{{ car_condition_filter }}">
+                <div class="inline-search-box">
+                  <input type="text" name="car_q" value="{{ car_search }}" placeholder="Search car name, brand, fuel..." class="filter-input">
+                  <button type="submit" class="btn-filter-search">Search</button>
+                </div>
+              </form>
+
+              <div class="filter-tabs">
+                <a href="{% url 'employee_dashboard' %}?tab=cars&car_condition=All{% if car_search %}&car_q={{ car_search }}{% endif %}" class="filter-tab {% if car_condition_filter == 'All' %}active{% endif %}">All Cars</a>
+                <a href="{% url 'employee_dashboard' %}?tab=cars&car_condition=New{% if car_search %}&car_q={{ car_search }}{% endif %}" class="filter-tab {% if car_condition_filter == 'New' %}active{% endif %}">New Cars</a>
+                <a href="{% url 'employee_dashboard' %}?tab=cars&car_condition=Used{% if car_search %}&car_q={{ car_search }}{% endif %}" class="filter-tab {% if car_condition_filter == 'Used' %}active{% endif %}">Old/Used Cars</a>
+              </div>
+
+              <button class="btn-add-primary" onclick="openAddCarModal()">🚀 List Car</button>
+            </div>
+          </div>
+
+          <!-- Car Listings Table -->
+          <div class="table-responsive">
+            <table class="custom-table">
+              <thead>
+                <tr>
+                  <th>ID</th>
+                  <th>Car Name & Brand</th>
+                  <th>Condition</th>
+                  <th>Fuel & Transmission</th>
+                  <th>Seats</th>
+                  <th>Price & Location Range</th>
+                  <th>Distance Run (Old Car)</th>
+                  <th>Status</th>
+                  <th>Actions</th>
+                </tr>
+              </thead>
+              <tbody>
+                {% if car_listings %}
+                  {% for car in car_listings %}
+                    <tr>
+                      <td><strong>#{{ car.id }}</strong></td>
+                      <td>
+                        <div class="car-info-cell">
+                          {% if car.get_photo_url %}
+                            <img src="{{ car.get_photo_url }}" alt="{{ car.car_name }}" class="car-thumb" onerror="this.onerror=null; this.src='{% static 'images/car1.jpg' %}';">
+                          {% else %}
+                            <div class="car-thumb-placeholder">🚘</div>
+                          {% endif %}
+                          <div>
+                            <div class="car-title-name">{{ car.car_name }}</div>
+                            <span class="car-brand-sub">{{ car.brand }} ({{ car.manufacture_year }})</span>
+                          </div>
+                        </div>
+                      </td>
+                      <td>
+                        {% if car.condition == 'New' %}
+                          <span class="status-pill car-badge-new">✨ New Car</span>
+                        {% else %}
+                          <span class="status-pill car-badge-used">🏷️ Old/Used</span>
+                        {% endif %}
+                      </td>
+                      <td>
+                        <div class="spec-pill-group">
+                          <span class="spec-pill fuel-{{ car.fuel_type|lower }}">{{ car.fuel_type }}</span>
+                          <span class="spec-pill transmission-pill">{{ car.transmission }}</span>
+                        </div>
+                      </td>
+                      <td>
+                        <span class="seat-count">💺 {{ car.seats }} Seats</span>
+                      </td>
+                      <td>
+                        <div class="price-cell">
+                          <strong class="price-val">₹{{ car.price|floatformat:2 }}</strong>
+                          {% if car.price_range_location %}
+                            <div class="location-range-tooltip" title="{{ car.price_range_location }}">
+                              📍 {{ car.location }}: <span class="range-text">{{ car.price_range_location|truncatechars:35 }}</span>
+                            </div>
+                          {% else %}
+                            <div class="location-tag">📍 {{ car.location }}</div>
+                          {% endif %}
+                        </div>
+                      </td>
+                      <td>
+                        {% if car.condition == 'Used' %}
+                          {% if car.distance_run %}
+                            <span class="distance-badge">🛣️ {{ car.distance_run }} km</span>
+                          {% else %}
+                            <span class="text-muted">Not specified</span>
+                          {% endif %}
+                        {% else %}
+                          <span class="text-muted">N/A (New Car)</span>
+                        {% endif %}
+                      </td>
+                      <td>
+                        {% if car.is_available %}
+                          <span class="status-pill status-resolved">Available</span>
+                        {% else %}
+                          <span class="status-pill status-pending">Sold / Reserved</span>
+                        {% endif %}
+                      </td>
+                      <td>
+                        <div class="action-btn-group">
+                          <button class="btn-action-edit" onclick="openEditCarModal({{ car.id }})">✏️ Edit</button>
+                          <form method="POST" action="{% url 'delete_car' car.id %}" onsubmit="return confirm('Are you sure you want to delete listing: {{ car.car_name }}?');">
+                            {% csrf_token %}
+                            <button type="submit" class="btn-delete">🗑️ Delete</button>
+                          </form>
+                        </div>
+                      </td>
+                    </tr>
+                  {% endfor %}
+                {% else %}
+                  <tr>
+                    <td colspan="9" class="no-records">
+                      <div class="empty-state">
+                        <p>No car listings found matching criteria.</p>
+                        <button class="btn-add-primary" onclick="openAddCarModal()">List Your First Car</button>
+                      </div>
+                    </td>
+                  </tr>
+                {% endif %}
+              </tbody>
+            </table>
+          </div>
+        </div>
+      {% else %}
+        <!-- CLIENT MESSAGES SECTION -->
+        <div class="dashboard-card">
+          <div class="dashboard-card-header">
+            <h2 class="card-section-title">Client Messages & Inquiries</h2>
+
+            <!-- Filter & Search Controls -->
+            <div class="controls-wrapper">
+              <form method="GET" action="{% url 'employee_dashboard' %}" class="search-filter-form">
+                <input type="hidden" name="tab" value="inquiries">
+                <input type="hidden" name="status" value="{{ current_status }}">
+                <div class="inline-search-box">
+                  <input type="text" name="q" value="{{ search_query }}" placeholder="Search client name, email..." class="filter-input">
+                  <button type="submit" class="btn-filter-search">Search</button>
+                </div>
+              </form>
+
+              <div class="filter-tabs">
+                <a href="{% url 'employee_dashboard' %}?tab=inquiries&status=All{% if search_query %}&q={{ search_query }}{% endif %}" class="filter-tab {% if current_status == 'All' %}active{% endif %}">All</a>
+                <a href="{% url 'employee_dashboard' %}?tab=inquiries&status=Pending{% if search_query %}&q={{ search_query }}{% endif %}" class="filter-tab {% if current_status == 'Pending' %}active{% endif %}">Pending ({{ pending_count }})</a>
+                <a href="{% url 'employee_dashboard' %}?tab=inquiries&status=In Progress{% if search_query %}&q={{ search_query }}{% endif %}" class="filter-tab {% if current_status == 'In Progress' %}active{% endif %}">In Progress</a>
+                <a href="{% url 'employee_dashboard' %}?tab=inquiries&status=Resolved{% if search_query %}&q={{ search_query }}{% endif %}" class="filter-tab {% if current_status == 'Resolved' %}active{% endif %}">Resolved</a>
+              </div>
+            </div>
+          </div>
+
+          <!-- Table -->
+          <div class="table-responsive">
+            <table class="custom-table">
+              <thead>
+                <tr>
+                  <th>ID</th>
+                  <th>Client Name</th>
+                  <th>Contact Details</th>
+                  <th>Received Date</th>
+                  <th>Message Content</th>
+                  <th>Current Status</th>
+                  <th>Update Status</th>
+                  <th>Action</th>
+                </tr>
+              </thead>
+              <tbody>
+                {% if client_messages %}
+                  {% for msg in client_messages %}
+                    <tr>
+                      <td><strong>#{{ msg.id }}</strong></td>
+                      <td><span class="user-fullname">{{ msg.name }}</span></td>
+                      <td>
+                        <div class="contact-info">
+                          <div>✉️ <a href="mailto:{{ msg.email }}">{{ msg.email }}</a></div>
+                          <div>📞 <a href="tel:{{ msg.phone_number }}">{{ msg.phone_number }}</a></div>
+                        </div>
+                      </td>
+                      <td><span class="date-badge">{{ msg.created_at|date:"d M Y, H:i" }}</span></td>
+                      <td class="msg-content-cell">
+                        <div class="message-bubble">{{ msg.message }}</div>
+                      </td>
+                      <td>
+                        {% if msg.status == 'Pending' %}
+                          <span class="status-pill status-pending">Pending</span>
+                        {% elif msg.status == 'In Progress' %}
+                          <span class="status-pill status-progress">In Progress</span>
+                        {% else %}
+                          <span class="status-pill status-resolved">Resolved</span>
+                        {% endif %}
+                      </td>
+                      <td>
+                        <form method="POST" action="{% url 'update_message_status' msg.id %}" class="status-form">
+                          {% csrf_token %}
+                          <select name="status" class="status-select" onchange="this.form.submit()">
+                            <option value="Pending" {% if msg.status == 'Pending' %}selected{% endif %}>Pending</option>
+                            <option value="In Progress" {% if msg.status == 'In Progress' %}selected{% endif %}>In Progress</option>
+                            <option value="Resolved" {% if msg.status == 'Resolved' %}selected{% endif %}>Resolved</option>
+                          </select>
+                        </form>
+                      </td>
+                      <td>
+                        <form method="POST" action="{% url 'delete_message' msg.id %}" onsubmit="return confirm('Are you sure you want to delete this message?');">
+                          {% csrf_token %}
+                          <button type="submit" class="btn-delete" title="Delete Inquiry">🗑️ Delete</button>
+                        </form>
+                      </td>
+                    </tr>
+                  {% endfor %}
+                {% else %}
+                  <tr>
+                    <td colspan="8" class="no-records">
+                      <div class="empty-state">
+                        <p>No client messages found matching criteria.</p>
+                      </div>
+                    </td>
+                  </tr>
+                {% endif %}
+              </tbody>
+            </table>
+          </div>
+        </div>
+      {% endif %}
+
+    </div>
+  </div>
+
+  <!-- ADD CAR MODAL DIALOG (SAAS DASHBOARD OVERLAY) -->
+  <div id="addCarModal" class="modal-overlay">
+    <div class="modal-card">
+      
+      <!-- Top Breadcrumb & Status Bar -->
+      <div class="modal-top-bar">
+        <div class="breadcrumb-trail">
+          <span class="crumb">Dashboard</span>
+          <span class="crumb-sep">/</span>
+          <span class="crumb">Inventory</span>
+          <span class="crumb-sep">/</span>
+          <span class="crumb active">List New Vehicle</span>
+        </div>
+        <div class="header-badges">
+          <span class="status-badge draft-badge">Draft Listing</span>
+          <span class="saved-text">Last saved: Just now</span>
+          <button type="button" class="modal-close-btn" onclick="closeAddCarModal()" aria-label="Close">&times;</button>
+        </div>
+      </div>
+
+      <!-- Hero Header -->
+      <div class="modal-hero-header">
+        <div class="hero-header-content">
+          <div class="header-icon-container">🚗</div>
+          <div>
+            <h3 class="modal-title">List Your Car</h3>
+            <p class="modal-sub">Add vehicle details to publish it on your employee dashboard and website.</p>
+          </div>
+        </div>
+      </div>
+
+      <form method="POST" action="{% url 'add_car' %}" enctype="multipart/form-data" class="car-listing-form">
+        {% csrf_token %}
+
+        <!-- ELEVATED SECTION CARD 1: PHOTO UPLOAD -->
+        <div class="form-card-section">
+          <div class="section-card-header">
+            <div class="section-icon-box icon-purple">📷</div>
+            <div class="section-header-text">
+              <h4 class="section-card-title">Vehicle Photo</h4>
+              <p class="section-card-sub">Upload high-resolution vehicle photos for buyers.</p>
+            </div>
+            <span class="section-badge optional-badge">Optional</span>
+          </div>
+          <div class="section-card-divider"></div>
+          
+          <div class="drag-drop-zone" id="dropzone_add" onclick="document.getElementById('image_input_add').click()">
+            <input type="file" name="image" accept="image/*" id="image_input_add" class="hidden-file-input" onchange="handleImageSelect(this, 'add')">
+            <div class="dropzone-content" id="dropzone_content_add">
+              <div class="upload-icon-circle">☁️</div>
+              <div class="upload-title">Upload vehicle photos</div>
+              <div class="upload-subtitle">Drag &amp; drop or <span class="browse-link">click to browse</span> (.jpg, .jpeg, .png, .webp)</div>
+            </div>
+            <div class="image-preview-wrapper" id="preview_wrapper_add" style="display: none;">
+              <img id="preview_img_add" src="" alt="Photo Preview" class="upload-preview-img">
+              <button type="button" class="btn-remove-photo" onclick="removeImage(event, 'image_input_add', 'preview_wrapper_add', 'dropzone_content_add')">✕ Remove Photo</button>
+            </div>
+          </div>
+
+          <div class="form-group mt-3">
+            <label class="form-label">Or Image Web Link (URL Fallback)</label>
+            <input type="url" name="image_url" placeholder="https://example.com/car-photo.jpg" class="form-input">
+          </div>
+        </div>
+
+        <!-- ELEVATED SECTION CARD 2: VEHICLE CONDITION -->
+        <div class="form-card-section">
+          <div class="section-card-header">
+            <div class="section-icon-box icon-emerald">✨</div>
+            <div class="section-header-text">
+              <h4 class="section-card-title">Vehicle Condition</h4>
+              <p class="section-card-sub">Select whether this vehicle is brand new or pre-owned.</p>
+            </div>
+            <span class="section-badge required-badge">Required</span>
+          </div>
+          <div class="section-card-divider"></div>
+
+          <div class="condition-cards-grid">
+            <label class="condition-card-label">
+              <input type="radio" name="condition" value="New" checked onchange="handleConditionChange(this.value, 'add')">
+              <div class="condition-card-content new-card">
+                <div class="card-badge-icon">✨</div>
+                <div class="card-text-box">
+                  <span class="card-main-title">New Car</span>
+                  <span class="card-sub-title">Brand new vehicle launch</span>
+                </div>
+                <span class="check-mark">✓</span>
+              </div>
+            </label>
+
+            <label class="condition-card-label">
+              <input type="radio" name="condition" value="Used" onchange="handleConditionChange(this.value, 'add')">
+              <div class="condition-card-content used-card">
+                <div class="card-badge-icon">🏷️</div>
+                <div class="card-text-box">
+                  <span class="card-main-title">Used / Old Car</span>
+                  <span class="card-sub-title">Pre-owned certified vehicle</span>
+                </div>
+                <span class="check-mark">✓</span>
+              </div>
+            </label>
+          </div>
+        </div>
+
+        <!-- ELEVATED SECTION CARD 3: BASIC VEHICLE INFORMATION -->
+        <div class="form-card-section">
+          <div class="section-card-header">
+            <div class="section-icon-box icon-indigo">🚘</div>
+            <div class="section-header-text">
+              <h4 class="section-card-title">Basic Information</h4>
+              <p class="section-card-sub">Tell us core details about the vehicle specifications.</p>
+            </div>
+            <span class="section-badge required-badge">Required</span>
+          </div>
+          <div class="section-card-divider"></div>
+
+          <div class="form-grid">
+            <div class="form-group">
+              <label class="form-label">Car Name / Model <span class="required-asterisk">*</span></label>
+              <input type="text" name="car_name" required placeholder="e.g. Hyundai Creta SX, Toyota Fortuner" class="form-input">
+            </div>
+
+            <div class="form-group">
+              <label class="form-label">Brand / Manufacturer</label>
+              <input type="text" name="brand" placeholder="e.g. Hyundai, Toyota, Tata, Maruti" class="form-input">
+            </div>
+
+            <div class="form-group">
+              <label class="form-label">Fuel Type <span class="required-asterisk">*</span></label>
+              <select name="fuel_type" class="form-select">
+                <option value="Petrol">Petrol ⛽</option>
+                <option value="Diesel">Diesel 🛢️</option>
+                <option value="CNG">CNG 🍃</option>
+                <option value="EV">Electric (EV) ⚡</option>
+                <option value="Hybrid">Hybrid 🔋</option>
+              </select>
+            </div>
+
+            <div class="form-group">
+              <label class="form-label">Transmission <span class="required-asterisk">*</span></label>
+              <select name="transmission" class="form-select">
+                <option value="Manual">Manual 🕹️</option>
+                <option value="Automatic">Automatic ⚙️</option>
+                <option value="AMT">AMT</option>
+                <option value="CVT">CVT</option>
+                <option value="DCT">DCT</option>
+              </select>
+            </div>
+
+            <div class="form-group">
+              <label class="form-label">Number of Seats <span class="required-asterisk">*</span></label>
+              <input type="number" name="seats" value="5" min="1" max="15" required class="form-input">
+            </div>
+
+            <div class="form-group">
+              <label class="form-label">Primary Location / City</label>
+              <input type="text" name="location" value="Mumbai" placeholder="e.g. Mumbai, Delhi, Pan-India" class="form-input">
+            </div>
+          </div>
+        </div>
+
+        <!-- ELEVATED SECTION CARD 4: PRICING SECTION (TWO-COLUMN PRICING CARD) -->
+        <div class="form-card-section pricing-card-bg">
+          <div class="section-card-header">
+            <div class="section-icon-box icon-amber">💰</div>
+            <div class="section-header-text">
+              <h4 class="section-card-title">Pricing Information</h4>
+              <p class="section-card-sub">Set base price and location-specific pricing options.</p>
+            </div>
+            <span class="section-badge required-badge">Required</span>
+          </div>
+          <div class="section-card-divider"></div>
+
+          <div class="pricing-two-column-grid">
+            <div class="pricing-primary-box">
+              <label class="form-label">Base / Starting Price <span class="required-asterisk">*</span></label>
+              <div class="currency-input-wrapper">
+                <span class="currency-symbol">₹</span>
+                <input type="number" step="0.01" name="price" required placeholder="e.g. 1150000" class="form-input currency-input highlighted-price-input">
+              </div>
+              <small class="form-hint">Main show price displayed on search &amp; listing cards.</small>
+            </div>
+
+            <div class="pricing-location-box">
+              <label class="form-label">Price Range According to Location</label>
+              <textarea name="price_range_location" rows="3" placeholder="Delhi: ₹11.00L - ₹17.50L&#10;Mumbai: ₹11.50L - ₹18.00L&#10;Bangalore: ₹11.80L - ₹18.20L" class="form-textarea"></textarea>
+              <small class="form-hint">Specify location-specific prices or variant ranges.</small>
+            </div>
+          </div>
+        </div>
+
+        <!-- ELEVATED SECTION CARD 5: ODOMETER / DISTANCE RUN (USED CARS ONLY VERIFICATION CARD) -->
+        <div class="form-card-section odometer-card-bg" id="distanceRunGroup_add" style="display: none;">
+          <div class="section-card-header">
+            <div class="section-icon-box icon-amber-dark">🛣️</div>
+            <div class="section-header-text">
+              <h4 class="section-card-title text-amber">Odometer / Distance Run</h4>
+              <p class="section-card-sub">Mandatory verification details for certified pre-owned cars.</p>
+            </div>
+            <span class="section-badge used-cars-badge">Used cars only</span>
+          </div>
+          <div class="section-card-divider"></div>
+
+          <div class="odometer-grid">
+            <div class="form-group">
+              <label class="form-label">Vehicle Kilometers / Distance Run <span class="required-asterisk">*</span></label>
+              <input type="number" name="distance_run" id="distance_run_add" placeholder="e.g. 45000" class="form-input">
+              <small class="form-hint">Specify total kilometers run as recorded on the vehicle odometer.</small>
+            </div>
+            <div class="odometer-info-box">
+              <span class="info-icon">ℹ️</span>
+              <p class="info-text">Accurate odometer readings help establish vehicle market valuation and buyer trust score.</p>
+            </div>
+          </div>
+        </div>
+
+        <!-- ELEVATED SECTION CARD 6: VEHICLE SPECS & NOTES -->
+        <div class="form-card-section">
+          <div class="section-card-header">
+            <div class="section-icon-box icon-blue">📋</div>
+            <div class="section-header-text">
+              <h4 class="section-card-title">Vehicle Specs &amp; Notes</h4>
+              <p class="section-card-sub">Add manufacture year, exterior color, engine capacity, and detailed specs.</p>
+            </div>
+          </div>
+          <div class="section-card-divider"></div>
+
+          <div class="form-grid">
+            <div class="form-group">
+              <label class="form-label">Manufacture Year</label>
+              <input type="number" name="manufacture_year" value="2024" min="1990" max="2030" class="form-input">
+            </div>
+
+            <div class="form-group">
+              <label class="form-label">Exterior Color</label>
+              <input type="text" name="color" placeholder="e.g. Pearl White, Onyx Black" class="form-input">
+            </div>
+
+            <div class="form-group full-width">
+              <label class="form-label">Engine / Battery Capacity</label>
+              <input type="text" name="engine_capacity" placeholder="e.g. 1.5L Turbo Petrol / 60 kWh Battery" class="form-input">
+            </div>
+
+            <div class="form-group full-width">
+              <label class="form-label">Car Specifications / Notes</label>
+              <textarea name="description" rows="4" placeholder="Key features, condition summary, warranty details, service history..." class="form-textarea large-textarea"></textarea>
+            </div>
+          </div>
+        </div>
+
+        <!-- STICKY ACTION FOOTER -->
+        <div class="sticky-form-footer">
+          <div class="footer-status-text">
+            <span class="status-dot"></span> Draft ready • Click List Car to publish
+          </div>
+          <div class="footer-btn-group">
+            <button type="button" class="btn-secondary-cancel" onclick="closeAddCarModal()">Cancel</button>
+            <button type="submit" class="btn-primary-submit">🚀 List Car</button>
+          </div>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- EDIT CAR MODALS (REASONING: POPULATED WITH CAR DETAILS IN SAAS CARD STRUCTURE) -->
+  {% if car_listings %}
+    {% for car in car_listings %}
+      <div id="editCarModal{{ car.id }}" class="modal-overlay">
+        <div class="modal-card">
+          
+          <!-- Top Bar -->
+          <div class="modal-top-bar">
+            <div class="breadcrumb-trail">
+              <span class="crumb">Dashboard</span>
+              <span class="crumb-sep">/</span>
+              <span class="crumb">Inventory</span>
+              <span class="crumb-sep">/</span>
+              <span class="crumb active">Edit Listing #{{ car.id }}</span>
+            </div>
+            <div class="header-badges">
+              <span class="status-badge edit-badge">Editing Mode</span>
+              <button type="button" class="modal-close-btn" onclick="closeEditCarModal({{ car.id }})" aria-label="Close">&times;</button>
+            </div>
+          </div>
+
+          <!-- Hero Header -->
+          <div class="modal-hero-header">
+            <div class="hero-header-content">
+              <div class="header-icon-container">✏️</div>
+              <div>
+                <h3 class="modal-title">Edit Listing #{{ car.id }}</h3>
+                <p class="modal-sub">Update specs, pricing, and availability for {{ car.car_name }}</p>
+              </div>
+            </div>
+          </div>
+
+          <form method="POST" action="{% url 'edit_car' car.id %}" enctype="multipart/form-data" class="car-listing-form">
+            {% csrf_token %}
+
+            <!-- SECTION 1: PHOTO UPLOAD -->
+            <div class="form-card-section">
+              <div class="section-card-header">
+                <div class="section-icon-box icon-purple">📷</div>
+                <div class="section-header-text">
+                  <h4 class="section-card-title">Vehicle Photo</h4>
+                  <p class="section-card-sub">Update or replace the vehicle photo.</p>
+                </div>
+              </div>
+              <div class="section-card-divider"></div>
+
+              {% if car.get_photo_url %}
+                <div class="current-photo-preview mb-3">
+                  <span class="form-hint mb-1">Current Uploaded Photo:</span>
+                  <img src="{{ car.get_photo_url }}" alt="{{ car.car_name }}" style="max-height: 110px; border-radius: 10px; border: 1px solid #E2E8F0; object-fit: cover;">
+                </div>
+              {% endif %}
+
+              <div class="drag-drop-zone" id="dropzone_edit_{{ car.id }}" onclick="document.getElementById('image_input_edit_{{ car.id }}').click()">
+                <input type="file" name="image" accept="image/*" id="image_input_edit_{{ car.id }}" class="hidden-file-input" onchange="handleImageSelect(this, 'edit_{{ car.id }}')">
+                <div class="dropzone-content" id="dropzone_content_edit_{{ car.id }}">
+                  <div class="upload-icon-circle">☁️</div>
+                  <div class="upload-title">Upload New Photo</div>
+                  <div class="upload-subtitle">Drag &amp; drop or <span class="browse-link">click to replace photo</span> (.jpg, .png, .webp)</div>
+                </div>
+                <div class="image-preview-wrapper" id="preview_wrapper_edit_{{ car.id }}" style="display: none;">
+                  <img id="preview_img_edit_{{ car.id }}" src="" alt="Photo Preview" class="upload-preview-img">
+                  <button type="button" class="btn-remove-photo" onclick="removeImage(event, 'image_input_edit_{{ car.id }}', 'preview_wrapper_edit_{{ car.id }}', 'dropzone_content_edit_{{ car.id }}')">✕ Remove New Photo</button>
+                </div>
+              </div>
+
+              <div class="form-group mt-3">
+                <label class="form-label">Image Web Link (URL Fallback)</label>
+                <input type="url" name="image_url" value="{{ car.image_url }}" class="form-input">
+              </div>
+            </div>
+
+            <!-- SECTION 2: VEHICLE CONDITION -->
+            <div class="form-card-section">
+              <div class="section-card-header">
+                <div class="section-icon-box icon-emerald">✨</div>
+                <div class="section-header-text">
+                  <h4 class="section-card-title">Vehicle Condition</h4>
+                  <p class="section-card-sub">Condition category for this listing.</p>
+                </div>
+              </div>
+              <div class="section-card-divider"></div>
+
+              <div class="condition-cards-grid">
+                <label class="condition-card-label">
+                  <input type="radio" name="condition" value="New" {% if car.condition == 'New' %}checked{% endif %} onchange="handleConditionChange(this.value, 'edit_{{ car.id }}')">
+                  <div class="condition-card-content new-card">
+                    <div class="card-badge-icon">✨</div>
+                    <div class="card-text-box">
+                      <span class="card-main-title">New Car</span>
+                      <span class="card-sub-title">Brand new vehicle launch</span>
+                    </div>
+                    <span class="check-mark">✓</span>
+                  </div>
+                </label>
+
+                <label class="condition-card-label">
+                  <input type="radio" name="condition" value="Used" {% if car.condition == 'Used' %}checked{% endif %} onchange="handleConditionChange(this.value, 'edit_{{ car.id }}')">
+                  <div class="condition-card-content used-card">
+                    <div class="card-badge-icon">🏷️</div>
+                    <div class="card-text-box">
+                      <span class="card-main-title">Used / Old Car</span>
+                      <span class="card-sub-title">Pre-owned certified vehicle</span>
+                    </div>
+                    <span class="check-mark">✓</span>
+                  </div>
+                </label>
+              </div>
+            </div>
+
+            <!-- SECTION 3: BASIC INFORMATION -->
+            <div class="form-card-section">
+              <div class="section-card-header">
+                <div class="section-icon-box icon-indigo">🚘</div>
+                <div class="section-header-text">
+                  <h4 class="section-card-title">Basic Information</h4>
+                  <p class="section-card-sub">Vehicle specifications.</p>
+                </div>
+              </div>
+              <div class="section-card-divider"></div>
+
+              <div class="form-grid">
+                <div class="form-group">
+                  <label class="form-label">Car Name / Model <span class="required-asterisk">*</span></label>
+                  <input type="text" name="car_name" value="{{ car.car_name }}" required class="form-input">
+                </div>
+
+                <div class="form-group">
+                  <label class="form-label">Brand / Manufacturer</label>
+                  <input type="text" name="brand" value="{{ car.brand }}" class="form-input">
+                </div>
+
+                <div class="form-group">
+                  <label class="form-label">Fuel Type <span class="required-asterisk">*</span></label>
+                  <select name="fuel_type" class="form-select">
+                    <option value="Petrol" {% if car.fuel_type == 'Petrol' %}selected{% endif %}>Petrol ⛽</option>
+                    <option value="Diesel" {% if car.fuel_type == 'Diesel' %}selected{% endif %}>Diesel 🛢️</option>
+                    <option value="CNG" {% if car.fuel_type == 'CNG' %}selected{% endif %}>CNG 🍃</option>
+                    <option value="EV" {% if car.fuel_type == 'EV' %}selected{% endif %}>Electric (EV) ⚡</option>
+                    <option value="Hybrid" {% if car.fuel_type == 'Hybrid' %}selected{% endif %}>Hybrid 🔋</option>
+                  </select>
+                </div>
+
+                <div class="form-group">
+                  <label class="form-label">Transmission <span class="required-asterisk">*</span></label>
+                  <select name="transmission" class="form-select">
+                    <option value="Manual" {% if car.transmission == 'Manual' %}selected{% endif %}>Manual 🕹️</option>
+                    <option value="Automatic" {% if car.transmission == 'Automatic' %}selected{% endif %}>Automatic ⚙️</option>
+                    <option value="AMT" {% if car.transmission == 'AMT' %}selected{% endif %}>AMT</option>
+                    <option value="CVT" {% if car.transmission == 'CVT' %}selected{% endif %}>CVT</option>
+                    <option value="DCT" {% if car.transmission == 'DCT' %}selected{% endif %}>DCT</option>
+                  </select>
+                </div>
+
+                <div class="form-group">
+                  <label class="form-label">Number of Seats <span class="required-asterisk">*</span></label>
+                  <input type="number" name="seats" value="{{ car.seats }}" required class="form-input">
+                </div>
+
+                <div class="form-group">
+                  <label class="form-label">Primary Location / City</label>
+                  <input type="text" name="location" value="{{ car.location }}" class="form-input">
+                </div>
+              </div>
+            </div>
+
+            <!-- SECTION 4: PRICING -->
+            <div class="form-card-section pricing-card-bg">
+              <div class="section-card-header">
+                <div class="section-icon-box icon-amber">💰</div>
+                <div class="section-header-text">
+                  <h4 class="section-card-title">Pricing Information</h4>
+                  <p class="section-card-sub">Vehicle price and location pricing.</p>
+                </div>
+              </div>
+              <div class="section-card-divider"></div>
+
+              <div class="pricing-two-column-grid">
+                <div class="pricing-primary-box">
+                  <label class="form-label">Base / Starting Price <span class="required-asterisk">*</span></label>
+                  <div class="currency-input-wrapper">
+                    <span class="currency-symbol">₹</span>
+                    <input type="number" step="0.01" name="price" value="{{ car.price }}" required class="form-input currency-input highlighted-price-input">
+                  </div>
+                </div>
+
+                <div class="pricing-location-box">
+                  <label class="form-label">Price Range According to Location</label>
+                  <textarea name="price_range_location" rows="3" class="form-textarea">{{ car.price_range_location }}</textarea>
+                </div>
+              </div>
+            </div>
+
+            <!-- SECTION 5: ODOMETER -->
+            <div class="form-card-section odometer-card-bg" id="distanceRunGroup_edit_{{ car.id }}" style="{% if car.condition != 'Used' %}display: none;{% endif %}">
+              <div class="section-card-header">
+                <div class="section-icon-box icon-amber-dark">🛣️</div>
+                <div class="section-header-text">
+                  <h4 class="section-card-title text-amber">Odometer / Distance Run</h4>
+                  <p class="section-card-sub">Odometer reading for pre-owned car.</p>
+                </div>
+              </div>
+              <div class="section-card-divider"></div>
+
+              <div class="odometer-grid">
+                <div class="form-group">
+                  <label class="form-label">Distance Run in KM (If Old Car) <span class="required-asterisk">*</span></label>
+                  <input type="number" name="distance_run" value="{{ car.distance_run|default:'' }}" class="form-input">
+                </div>
+              </div>
+            </div>
+
+            <!-- SECTION 6: SPECS & STATUS -->
+            <div class="form-card-section">
+              <div class="section-card-header">
+                <div class="section-icon-box icon-blue">📋</div>
+                <div class="section-header-text">
+                  <h4 class="section-card-title">Vehicle Specs &amp; Status</h4>
+                  <p class="section-card-sub">Year, color, engine specs, description, and status.</p>
+                </div>
+              </div>
+              <div class="section-card-divider"></div>
+
+              <div class="form-grid">
+                <div class="form-group">
+                  <label class="form-label">Manufacture Year</label>
+                  <input type="number" name="manufacture_year" value="{{ car.manufacture_year }}" class="form-input">
+                </div>
+
+                <div class="form-group">
+                  <label class="form-label">Exterior Color</label>
+                  <input type="text" name="color" value="{{ car.color }}" class="form-input">
+                </div>
+
+                <div class="form-group full-width">
+                  <label class="form-label">Engine / Battery Capacity</label>
+                  <input type="text" name="engine_capacity" value="{{ car.engine_capacity }}" class="form-input">
+                </div>
+
+                <div class="form-group full-width">
+                  <label class="form-label">Description / Notes</label>
+                  <textarea name="description" rows="4" class="form-textarea large-textarea">{{ car.description }}</textarea>
+                </div>
+
+                <div class="form-group full-width">
+                  <label class="checkbox-container">
+                    <input type="checkbox" name="is_available" {% if car.is_available %}checked{% endif %}>
+                    <span class="checkbox-label-text">Listing Active / Available for Sale on Website</span>
+                  </label>
+                </div>
+              </div>
+            </div>
+
+            <!-- STICKY ACTION FOOTER -->
+            <div class="sticky-form-footer">
+              <div class="footer-status-text">
+                <span class="status-dot"></span> Ready to update listing
+              </div>
+              <div class="footer-btn-group">
+                <button type="button" class="btn-secondary-cancel" onclick="closeEditCarModal({{ car.id }})">Cancel</button>
+                <button type="submit" class="btn-primary-submit">💾 Save Changes</button>
+              </div>
+            </div>
+          </form>
+        </div>
+      </div>
+    {% endfor %}
+  {% endif %}
+
+  <!-- JavaScript for Modals, Drag & Drop Image Preview, and Dynamic Controls -->
+  <script>
+    function openAddCarModal() {
+      document.getElementById('addCarModal').classList.add('active');
+    }
+
+    function closeAddCarModal() {
+      document.getElementById('addCarModal').classList.remove('active');
+    }
+
+    function openEditCarModal(id) {
+      var modal = document.getElementById('editCarModal' + id);
+      if (modal) {
+        modal.classList.add('active');
+      }
+    }
+
+    function closeEditCarModal(id) {
+      var modal = document.getElementById('editCarModal' + id);
+      if (modal) {
+        modal.classList.remove('active');
+      }
+    }
+
+    function handleConditionChange(value, formPrefix) {
+      var distanceGroup = document.getElementById('distanceRunGroup_' + formPrefix);
+      var distanceInput = document.getElementById('distance_run_' + formPrefix);
+      if (distanceGroup) {
+        if (value === 'Used') {
+          distanceGroup.style.display = 'block';
+          if (distanceInput) distanceInput.setAttribute('required', 'required');
+        } else {
+          distanceGroup.style.display = 'none';
+          if (distanceInput) distanceInput.removeAttribute('required');
+        }
+      }
+    }
+
+    function handleImageSelect(input, prefix) {
+      if (input.files && input.files[0]) {
+        var reader = new FileReader();
+        reader.onload = function(e) {
+          document.getElementById('preview_img_' + prefix).src = e.target.result;
+          document.getElementById('preview_wrapper_' + prefix).style.display = 'block';
+          document.getElementById('dropzone_content_' + prefix).style.display = 'none';
+        };
+        reader.readAsDataURL(input.files[0]);
+      }
+    }
+
+    function removeImage(event, inputId, wrapperId, contentId) {
+      event.stopPropagation();
+      var input = document.getElementById(inputId);
+      if (input) input.value = '';
+      document.getElementById(wrapperId).style.display = 'none';
+      document.getElementById(contentId).style.display = 'block';
+    }
+  </script>
+{% endblock %}

@@ -1,0 +1,424 @@
+{% extends 'base.html' %}
+{% load static %}
+
+{% block title %}Velmot Drive - Find Your Perfect Dream Car | India's #1 Car Portal{% endblock %}
+
+{% block body %}
+  <!-- HEADER -->
+  <header class="navbar-header" id="main-header">
+    <div class="container navbar-container">
+      <a href="{% url 'home' %}" class="navbar-logo" id="site-logo">
+        <img src="{% static 'images/logo.png' %}" alt="Velmot Drive Logo">
+      </a>
+
+      <input type="checkbox" id="nav-toggle" class="nav-toggle-checkbox">
+      <label for="nav-toggle" class="hamburger-menu" id="hamburger-icon" aria-label="Toggle navigation">
+        <span class="bar"></span>
+        <span class="bar"></span>
+        <span class="bar"></span>
+      </label>
+
+      <nav class="nav-menu" id="nav-menu">
+        <ul class="nav-list">
+          <li class="nav-item"><a href="{% url 'home' %}" class="nav-link active">New Cars</a></li>
+          <li class="nav-item"><a href="{% url 'usedCar' %}" class="nav-link">Used Cars</a></li>
+          <li class="nav-item"><a href="{% url 'compare' %}" class="nav-link">Compare</a></li>
+          <li class="nav-item"><a href="{% url 'news' %}" class="nav-link">News</a></li>
+          <li class="nav-item"><a href="{% url 'more' %}" class="nav-link">More</a></li>
+          <li class="nav-item"><a href="{% url 'about' %}" class="nav-link">About</a></li>
+          <li class="nav-item"><a href="{% url 'contact' %}" class="nav-link">Contact</a></li>
+          {% if user.is_staff %}
+            <li class="nav-item"><a href="{% url 'employee_dashboard' %}" class="nav-link portal-badge employee-portal">Employee Portal</a></li>
+          {% endif %}
+          {% if user.is_superuser %}
+            <li class="nav-item"><a href="{% url 'admin_dashboard' %}" class="nav-link portal-badge admin-portal">Admin Dashboard</a></li>
+          {% endif %}
+        </ul>
+
+        <div class="nav-actions">
+          <div class="location-selector" id="location-select-box">
+            <svg class="location-icon" xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+              <path d="M12 2a8 8 0 0 0-8 8c0 5.25 8 12 8 12s8-6.75 8-12a8 8 0 0 0-8-8z"/>
+              <circle cx="12" cy="10" r="3"/>
+            </svg>
+            <select id="location-dropdown" aria-label="Select Location">
+              <option value="mumbai">Mumbai</option>
+              <option value="delhi">New Delhi</option>
+              <option value="bangalore">Bangalore</option>
+              <option value="hyderabad">Hyderabad</option>
+              <option value="pune">Pune</option>
+            </select>
+          </div>
+          {% if user.is_authenticated %}
+            <a href="{% url 'logout' %}" class="btn-login">Logout</a>
+          {% else %}
+            <a href="{% url 'login' %}" class="btn-login" id="login-btn">Login</a>
+          {% endif %}
+        </div>
+      </nav>
+    </div>
+  </header>
+
+  <!-- HERO SECTION -->
+  <section class="hero-section" id="hero">
+    <div class="container hero-container">
+
+      <!-- LEFT SIDE -->
+      <div class="hero-left">
+        <div class="hero-badge">
+          <span class="badge-dot"></span>
+          India's #1 Automotive Destination
+        </div>
+        <h1 class="hero-heading" id="hero-title">
+          Find Your Perfect <br><span class="highlight-text">Dream Car</span>
+        </h1>
+        <p class="hero-subtitle" id="hero-subtitle-text">
+          Compare prices, book test drives, check verified reviews, and buy your next vehicle with total confidence.
+        </p>
+
+        <!-- Search Box -->
+        <div class="search-box" id="car-search-box">
+          <div class="search-type">
+            <select class="search-select" id="car-type-select" aria-label="Car Condition">
+              <option value="new">New Cars</option>
+              <option value="used">Used Cars</option>
+            </select>
+          </div>
+          <div class="search-divider"></div>
+          <div class="search-input-wrapper">
+            <input type="text" class="search-input" id="search-car-input" placeholder="Search cars by brand, model e.g. Creta, Nexon..." aria-label="Search cars by brand or model">
+          </div>
+          <button class="search-button" id="btn-search-submit" aria-label="Search">
+            <img src="{% static 'images/search-icon.svg' %}" alt="" class="search-btn-icon">
+            <span class="btn-text">Search</span>
+          </button>
+        </div>
+
+        <!-- Popular Brands -->
+        <div class="popular-brands" id="brands-container">
+          <span class="brands-label">Popular Brands:</span>
+          <div class="brand-pills">
+            <a href="#trending-section" class="brand-pill">Hyundai</a>
+            <a href="#trending-section" class="brand-pill">Tata</a>
+            <a href="#trending-section" class="brand-pill">Mahindra</a>
+            <a href="#trending-section" class="brand-pill">Kia</a>
+            <a href="#trending-section" class="brand-pill">Honda</a>
+            <a href="#trending-section" class="brand-pill">Toyota</a>
+          </div>
+        </div>
+      </div>
+
+      <!-- RIGHT SIDE -->
+      <div class="hero-right">
+        <div class="hero-image-wrapper">
+          <div class="car-glow-bg"></div>
+          <img src="{% static 'images/hero-car.png' %}" alt="Premium Sports Car" class="hero-car-img" id="hero-sports-car">
+
+          <!-- Glassmorphism Floating Cards -->
+          <div class="floating-card card-emi" id="card-lowest-emi">
+            <div class="card-icon check-icon">✔</div>
+            <div class="card-content">
+              <span class="card-title">Lowest EMI Rates</span>
+              <span class="card-sub">Starting @ 7.99% p.a.</span>
+            </div>
+          </div>
+
+          <div class="floating-card card-dealers" id="card-trusted-dealers">
+            <div class="card-icon check-icon">✔</div>
+            <div class="card-content">
+              <span class="card-title">Trusted Dealers</span>
+              <span class="card-sub">5,000+ Verified Partners</span>
+            </div>
+          </div>
+
+          <div class="floating-card card-ratings" id="card-user-ratings">
+            <div class="card-icon star-icon">★</div>
+            <div class="card-content">
+              <span class="card-title">4.9/5 Ratings</span>
+              <span class="card-sub">50,000+ Owner Reviews</span>
+            </div>
+          </div>
+        </div>
+      </div>
+
+    </div>
+
+    <!-- Curved Wave -->
+    <div class="hero-wave">
+      <svg viewBox="0 0 1440 120" fill="none" xmlns="http://www.w3.org/2000/svg" preserveAspectRatio="none">
+        <path d="M0,32L60,42.7C120,53,240,75,360,80C480,85,600,75,720,64C840,53,960,43,1080,48C1200,53,1320,75,1380,85.3L1440,96L1440,120L1380,120C1320,120,1200,120,1080,120C600,120,480,120,360,120C240,120,120,120,60,120L0,120Z" fill="#F8FAFC"></path>
+      </svg>
+    </div>
+  </section>
+
+  <!-- TRENDING NEW CARS SECTION -->
+  <section class="section-padding" id="trending-section" style="background: #F8FAFC;">
+    <div class="container">
+      <div class="section-header">
+        <div>
+          <span class="sub-heading-tag">Featured Cars</span>
+          <h2 class="section-heading">Trending <span class="highlight-text">New Cars 2026</span></h2>
+        </div>
+        <a href="{% url 'compare' %}" class="link-view-all">Compare All Cars &rarr;</a>
+      </div>
+
+      <div class="cars-grid">
+        {% if new_cars %}
+          {% for car in new_cars %}
+            <div class="car-card">
+              <div class="car-card-image">
+                <span class="card-badge badge-green">New Launch</span>
+                {% if car.get_photo_url %}
+                  <img src="{{ car.get_photo_url }}" alt="{{ car.car_name }}" onerror="this.onerror=null; this.src='{% static 'images/creta.png' %}';">
+                {% else %}
+                  <img src="{% static 'images/creta.png' %}" alt="{{ car.car_name }}">
+                {% endif %}
+
+              </div>
+              <div class="car-card-body">
+                <h3 class="car-card-title">{{ car.car_name }} ({{ car.manufacture_year }})</h3>
+                <div class="car-card-specs">
+                  <span>⛽ {{ car.fuel_type }}</span> • <span>⚙️ {{ car.transmission }}</span> • <span>👤 {{ car.seats }} Seats</span>
+                </div>
+                <div class="location-tag">📍 {{ car.location }} {% if car.price_range_location %}• {{ car.price_range_location }}{% endif %}</div>
+                <div class="car-card-price-row">
+                  <div class="price-box">
+                    <span class="price-amount">₹ {{ car.price }} Lakh</span>
+                  </div>
+                  <a href="{% url 'contact' %}" class="btn-card-action">Book Test Drive</a>
+                </div>
+              </div>
+            </div>
+          {% endfor %}
+        {% endif %}
+
+        <!-- Car Card 1 -->
+
+        <div class="car-card">
+          <div class="car-card-image">
+            <span class="card-badge">Bestseller</span>
+            <img src="{% static 'images/creta.png' %}" alt="Hyundai Creta 2026">
+          </div>
+          <div class="car-card-body">
+            <h3 class="car-card-title">Hyundai Creta 2026</h3>
+            <div class="car-card-specs">
+              <span>⛽ Petrol / Diesel</span> • <span>⚙️ Manual / Auto</span> • <span>👤 5 Seats</span>
+            </div>
+            <div class="car-card-price-row">
+              <div class="price-box">
+                <span class="price-amount">₹ 11.00 - 20.15 Lakh*</span>
+                <span class="price-emi">EMI starts @ ₹12,499/mo</span>
+              </div>
+              <a href="{% url 'contact' %}" class="btn-card-action">Book Test Drive</a>
+            </div>
+          </div>
+        </div>
+
+        <!-- Car Card 2 -->
+        <div class="car-card">
+          <div class="car-card-image">
+            <span class="card-badge badge-green">5★ Safety</span>
+            <img src="{% static 'images/nexon.png' %}" alt="Tata Nexon">
+          </div>
+          <div class="car-card-body">
+            <h3 class="car-card-title">Tata Nexon Facelift</h3>
+            <div class="car-card-specs">
+              <span>⛽ Petrol / EV / CNG</span> • <span>⚙️ AMT / DCA</span> • <span>👤 5 Seats</span>
+            </div>
+            <div class="car-card-price-row">
+              <div class="price-box">
+                <span class="price-amount">₹ 8.15 - 15.80 Lakh*</span>
+                <span class="price-emi">EMI starts @ ₹9,299/mo</span>
+              </div>
+              <a href="{% url 'contact' %}" class="btn-card-action">Book Test Drive</a>
+            </div>
+          </div>
+        </div>
+
+        <!-- Car Card 3 -->
+        <div class="car-card">
+          <div class="car-card-image">
+            <span class="card-badge badge-orange">Trending SUV</span>
+            <img src="{% static 'images/scorpio.png' %}" alt="Mahindra Scorpio-N">
+          </div>
+          <div class="car-card-body">
+            <h3 class="car-card-title">Mahindra Scorpio-N</h3>
+            <div class="car-card-specs">
+              <span>⛽ Diesel / Petrol</span> • <span>⚙️ 4x4 Automatic</span> • <span>👤 7 Seats</span>
+            </div>
+            <div class="car-card-price-row">
+              <div class="price-box">
+                <span class="price-amount">₹ 13.85 - 24.54 Lakh*</span>
+                <span class="price-emi">EMI starts @ ₹15,999/mo</span>
+              </div>
+              <a href="{% url 'contact' %}" class="btn-card-action">Book Test Drive</a>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- BROWSE BY BODY TYPE -->
+  <section class="section-padding">
+    <div class="container">
+      <div class="section-header center-header">
+        <h2 class="section-heading">Browse Cars by <span class="highlight-text">Body Type</span></h2>
+        <p class="section-sub-text">Select your preferred style to explore curated vehicles.</p>
+      </div>
+
+      <div class="body-types-grid">
+        <div class="body-type-card">
+          <div class="type-icon">🚙</div>
+          <h3>SUV</h3>
+          <span class="type-count">120+ Models</span>
+        </div>
+        <div class="body-type-card">
+          <div class="type-icon">🚗</div>
+          <h3>Sedan</h3>
+          <span class="type-count">65+ Models</span>
+        </div>
+        <div class="body-type-card">
+          <div class="type-icon">🏎️</div>
+          <h3>Hatchback</h3>
+          <span class="type-count">85+ Models</span>
+        </div>
+        <div class="body-type-card">
+          <div class="type-icon">⚡</div>
+          <h3>Electric (EV)</h3>
+          <span class="type-count">40+ Models</span>
+        </div>
+        <div class="body-type-card">
+          <div class="type-icon">👑</div>
+          <h3>Luxury</h3>
+          <span class="type-count">50+ Models</span>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- DYNAMIC LIVE EMI CALCULATOR WIDGET -->
+  <section class="section-padding emi-widget-section">
+    <div class="container">
+      <div class="emi-card-wrapper">
+        <div class="emi-header">
+          <span class="badge-tag employee-tag">Finance Calculator</span>
+          <h2>Car Loan &amp; <span class="highlight-text-light">EMI Calculator</span></h2>
+          <p>Plan your car purchase easily with live monthly installment calculations.</p>
+        </div>
+
+        <div class="emi-calculator-grid">
+          <!-- Sliders -->
+          <div class="emi-inputs">
+            <div class="slider-group">
+              <div class="slider-label-row">
+                <label>Loan Amount (₹)</label>
+                <span class="slider-value" id="val-amount">₹ 8,00,000</span>
+              </div>
+              <input type="range" id="range-amount" min="100000" max="5000000" step="50000" value="800000" class="custom-range" oninput="updateEmi()">
+            </div>
+
+            <div class="slider-group">
+              <div class="slider-label-row">
+                <label>Interest Rate (% p.a.)</label>
+                <span class="slider-value" id="val-rate">8.5%</span>
+              </div>
+              <input type="range" id="range-rate" min="7.0" max="16.0" step="0.1" value="8.5" class="custom-range" oninput="updateEmi()">
+            </div>
+
+            <div class="slider-group">
+              <div class="slider-label-row">
+                <label>Tenure (Months)</label>
+                <span class="slider-value" id="val-tenure">60 Months (5 Yrs)</span>
+              </div>
+              <input type="range" id="range-tenure" min="12" max="84" step="6" value="60" class="custom-range" oninput="updateEmi()">
+            </div>
+          </div>
+
+          <!-- Output Box -->
+          <div class="emi-result-box">
+            <div class="result-title">Estimated Monthly EMI</div>
+            <div class="result-amount" id="result-monthly-emi">₹ 16,413</div>
+            <div class="result-breakdown">
+              <div class="breakdown-item">
+                <span>Principal Amount:</span>
+                <strong id="res-principal">₹ 8,00,000</strong>
+              </div>
+              <div class="breakdown-item">
+                <span>Total Interest:</span>
+                <strong id="res-interest">₹ 1,84,780</strong>
+              </div>
+              <div class="breakdown-item total-row">
+                <span>Total Payable:</span>
+                <strong id="res-total">₹ 9,84,780</strong>
+              </div>
+            </div>
+            <a href="{% url 'contact' %}" class="btn-apply-loan">Apply for Quick Loan Approval &rarr;</a>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- CUSTOMER REVIEWS -->
+  <section class="section-padding bg-light-section">
+    <div class="container">
+      <div class="section-header center-header">
+        <h2 class="section-heading">What Our <span class="highlight-text">Buyers Say</span></h2>
+        <p class="section-sub-text">Read authentic feedback from over 50,000+ happy car owners.</p>
+      </div>
+
+      <div class="reviews-grid">
+        <div class="review-card">
+          <div class="review-stars">★★★★★</div>
+          <p class="review-text">"Found my dream Creta in just 2 days. The doorstep test drive and transparent price check made the entire buying process stress-free!"</p>
+          <div class="reviewer-info">
+            <strong>Rajesh Sharma</strong>
+            <span>Verified Buyer (Mumbai)</span>
+          </div>
+        </div>
+
+        <div class="review-card">
+          <div class="review-stars">★★★★★</div>
+          <p class="review-text">"Selling my old car on Velmot Drive got me ₹45,000 more than dealer trade-ins. The 200-point inspection gave full confidence."</p>
+          <div class="reviewer-info">
+            <strong>Ananya Verma</strong>
+            <span>Verified Seller (Bangalore)</span>
+          </div>
+        </div>
+
+        <div class="review-card">
+          <div class="review-stars">★★★★★</div>
+          <p class="review-text">"The side-by-side car comparison tool helped me choose between Nexon and Brezza easily. Highly recommend Velmot Drive!"</p>
+          <div class="reviewer-info">
+            <strong>Karan Patel</strong>
+            <span>Verified Buyer (Delhi)</span>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- JS FOR EMI CALCULATOR -->
+  <script>
+    function updateEmi() {
+      const amount = parseFloat(document.getElementById('range-amount').value);
+      const rate = parseFloat(document.getElementById('range-rate').value);
+      const months = parseInt(document.getElementById('range-tenure').value);
+
+      document.getElementById('val-amount').innerText = '₹ ' + amount.toLocaleString('en-IN');
+      document.getElementById('val-rate').innerText = rate.toFixed(1) + '%';
+      document.getElementById('val-tenure').innerText = months + ' Months (' + (months/12).toFixed(1) + ' Yrs)';
+
+      const monthlyRate = rate / (12 * 100);
+      const emi = (amount * monthlyRate * Math.pow(1 + monthlyRate, months)) / (Math.pow(1 + monthlyRate, months) - 1);
+      const totalAmount = emi * months;
+      const totalInterest = totalAmount - amount;
+
+      document.getElementById('result-monthly-emi').innerText = '₹ ' + Math.round(emi).toLocaleString('en-IN');
+      document.getElementById('res-principal').innerText = '₹ ' + amount.toLocaleString('en-IN');
+      document.getElementById('res-interest').innerText = '₹ ' + Math.round(totalInterest).toLocaleString('en-IN');
+      document.getElementById('res-total').innerText = '₹ ' + Math.round(totalAmount).toLocaleString('en-IN');
+    }
+  </script>
+{% endblock %}

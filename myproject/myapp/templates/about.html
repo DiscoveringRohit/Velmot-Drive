@@ -1,0 +1,243 @@
+{% extends 'base.html' %}
+{% load static %}
+
+{% block title %}About Us | Velmot Drive - India's #1 Car Portal{% endblock %}
+
+{% block body %}
+  <!-- HEADER -->
+  <header class="navbar-header" id="main-header">
+    <div class="container navbar-container">
+      <a href="{% url 'home' %}" class="navbar-logo" id="site-logo">
+        <img src="{% static 'images/logo.png' %}" alt="Velmot Drive Logo">
+      </a>
+
+      <input type="checkbox" id="nav-toggle" class="nav-toggle-checkbox">
+      <label for="nav-toggle" class="hamburger-menu" id="hamburger-icon" aria-label="Toggle navigation">
+        <span class="bar"></span>
+        <span class="bar"></span>
+        <span class="bar"></span>
+      </label>
+
+      <nav class="nav-menu" id="nav-menu">
+        <ul class="nav-list">
+          <li class="nav-item"><a href="{% url 'home' %}" class="nav-link">New Cars</a></li>
+          <li class="nav-item"><a href="{% url 'usedCar' %}" class="nav-link">Used Cars</a></li>
+          <li class="nav-item"><a href="{% url 'compare' %}" class="nav-link">Compare</a></li>
+          <li class="nav-item"><a href="{% url 'news' %}" class="nav-link">News</a></li>
+          <li class="nav-item"><a href="{% url 'more' %}" class="nav-link">More</a></li>
+          <li class="nav-item"><a href="{% url 'about' %}" class="nav-link active">About</a></li>
+          <li class="nav-item"><a href="{% url 'contact' %}" class="nav-link">Contact</a></li>
+          {% if user.is_staff %}
+            <li class="nav-item"><a href="{% url 'employee_dashboard' %}" class="nav-link portal-badge employee-portal">Employee Portal</a></li>
+          {% endif %}
+          {% if user.is_superuser %}
+            <li class="nav-item"><a href="{% url 'admin_dashboard' %}" class="nav-link portal-badge admin-portal">Admin Dashboard</a></li>
+          {% endif %}
+        </ul>
+
+        <div class="nav-actions">
+          <div class="location-selector" id="location-select-box">
+            <svg class="location-icon" xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+              <path d="M12 2a8 8 0 0 0-8 8c0 5.25 8 12 8 12s8-6.75 8-12a8 8 0 0 0-8-8z"/>
+              <circle cx="12" cy="10" r="3"/>
+            </svg>
+            <select id="location-dropdown" aria-label="Select Location">
+              <option value="mumbai">Mumbai</option>
+              <option value="delhi">New Delhi</option>
+              <option value="bangalore">Bangalore</option>
+              <option value="hyderabad">Hyderabad</option>
+              <option value="pune">Pune</option>
+              <option value="Ranchi">Ranchi</option>
+            </select>
+          </div>
+          {% if user.is_authenticated %}
+            <a href="{% url 'logout' %}" class="btn-login">Logout</a>
+          {% else %}
+            <a href="{% url 'login' %}" class="btn-login">Login</a>
+          {% endif %}
+        </div>
+      </nav>
+    </div>
+  </header>
+
+  <!-- HERO BANNER -->
+  <section class="page-banner about-hero-banner">
+    <div class="container page-banner-container">
+      <div class="banner-badge">🏆 India's Leading Digital Automotive Ecosystem</div>
+      <h1 class="page-title">Transforming the Way India <br><span class="highlight-text">Buys &amp; Sells Cars</span></h1>
+      <p class="page-subtitle">We empower millions of car enthusiasts and buyers with transparent pricing, verified inspections, and unbiased expert reviews.</p>
+    </div>
+  </section>
+
+  <!-- METRICS COUNTER SECTION -->
+  <section class="about-metrics-section">
+    <div class="container">
+      <div class="about-metrics-grid">
+        <div class="metric-card">
+          <div class="metric-number">1,00,000+</div>
+          <div class="metric-title">Happy Car Owners</div>
+          <p class="metric-desc">Cars successfully matched with buyers nationwide</p>
+        </div>
+        <div class="metric-card">
+          <div class="metric-number">5,000+</div>
+          <div class="metric-title">Certified Dealers</div>
+          <p class="metric-desc">OEM verified dealership partners</p>
+        </div>
+        <div class="metric-card">
+          <div class="metric-number">100+</div>
+          <div class="metric-title">Cities Covered</div>
+          <p class="metric-desc">Pan-India delivery and inspection network</p>
+        </div>
+        <div class="metric-card">
+          <div class="metric-number">99.8%</div>
+          <div class="metric-title">Customer Satisfaction</div>
+          <p class="metric-desc">Based on 50,000+ verified owner reviews</p>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- OUR STORY & MISSION -->
+  <section class="section-padding about-story-section">
+    <div class="container">
+      <div class="story-grid">
+        <div class="story-content">
+          <span class="sub-heading-tag">Our Journey</span>
+          <h2 class="section-heading">Democratizing Automotive Decisions</h2>
+          <p class="story-text">
+            Founded with a vision to streamline the complex car-buying process, Velmot Drive has evolved into India's premier digital automotive platform. We bridge the gap between car buyers, manufacturers, and certified dealers through technology and data.
+          </p>
+          <p class="story-text">
+            Whether you are looking to buy your first hatchback, upgrade to a luxury SUV, or trade in your used vehicle, we offer complete transparency, 200-point inspection guarantees, and hassle-free financing options.
+          </p>
+          <div class="story-highlights">
+            <div class="story-pill">✓ Unbiased Expert Reviews</div>
+            <div class="story-pill">✓ Real-time On-Road Prices</div>
+            <div class="story-pill">✓ Verified Inspection Reports</div>
+            <div class="story-pill">✓ Instant Loan Approvals</div>
+          </div>
+        </div>
+        <div class="story-visual">
+          <div class="story-card-glass">
+            <div class="visual-badge">🏆 Awarded Top Auto Portal</div>
+            <h3>Driving Innovation Across 100+ Cities</h3>
+            <p>From instant loan quotes to doorstep test drives, we put the joy back into owning a car.</p>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- WHY CHOOSE VELMOT DRIVE (4 PILLARS) -->
+  <section class="section-padding bg-light-section">
+    <div class="container">
+      <div class="section-header center-header">
+        <h2 class="section-heading">Why Choose <span class="highlight-text">Velmot Drive?</span></h2>
+        <p class="section-sub-text">Built on trust, speed, and cutting-edge technology for peace of mind.</p>
+      </div>
+
+      <div class="features-4-grid">
+        <div class="feature-pillar-card">
+          <div class="pillar-icon">🔍</div>
+          <h3>200-Point Inspection</h3>
+          <p>Every pre-owned car undergoes rigorous mechanical, electrical, and structural quality checks.</p>
+        </div>
+        <div class="feature-pillar-card">
+          <div class="pillar-icon">💰</div>
+          <h3>Best Market Valuation</h3>
+          <p>Get instant transparent quotes backed by live market demand metrics and automated algorithms.</p>
+        </div>
+        <div class="feature-pillar-card">
+          <div class="pillar-icon">🛡️</div>
+          <h3>7-Day Money Back</h3>
+          <p>Love your car or return it within 7 days for a 100% full refund. No questions asked.</p>
+        </div>
+        <div class="feature-pillar-card">
+          <div class="pillar-icon">🚚</div>
+          <h3>Doorstep Test Drives</h3>
+          <p>Book test drives online and experience your prospective dream car right at your home.</p>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- LEADERSHIP TEAM SECTION -->
+  <section class="section-padding">
+    <div class="container">
+      <div class="section-header center-header">
+        <h2 class="section-heading">Meet Our <span class="highlight-text">Leadership &amp; Auto Experts</span></h2>
+        <p class="section-sub-text">The visionaries and automotive specialists driving our platform forward.</p>
+      </div>
+
+      <div class="team-grid">
+        <div class="team-card">
+          <div class="team-avatar">👨‍💼</div>
+          <h3 class="team-name">Amit Jain</h3>
+          <span class="team-role">Chief Executive Officer &amp; Co-Founder</span>
+          <p class="team-bio">Pioneer in Indian automotive tech with 15+ years of digital scaling experience.</p>
+        </div>
+
+        <div class="team-card">
+          <div class="team-avatar">👩‍💻</div>
+          <h3 class="team-name">Priya Sharma</h3>
+          <span class="team-role">Chief Technology Officer</span>
+          <p class="team-bio">Leading AI-driven car valuation models and seamless buyer experience algorithms.</p>
+        </div>
+
+        <div class="team-card">
+          <div class="team-avatar">👨‍🔧</div>
+          <h3 class="team-name">Vikram Malhotra</h3>
+          <span class="team-role">Head of Auto Testing &amp; Reviews</span>
+          <p class="team-bio">Veteran automotive journalist having tested over 1,500+ car models globally.</p>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- FAQ SECTION -->
+  <section class="section-padding bg-light-section">
+    <div class="container">
+      <div class="section-header center-header">
+        <h2 class="section-heading">Frequently Asked <span class="highlight-text">Questions</span></h2>
+        <p class="section-sub-text">Got questions? We've got answers to help you navigate your journey.</p>
+      </div>
+
+      <div class="faq-accordion-wrapper">
+        <details class="faq-item" open>
+          <summary class="faq-question">How does Velmot Drive verify used car listings?</summary>
+          <div class="faq-answer">
+            <p>Every certified car passes a 200-point inspection covering engine health, transmission, chassis structure, electrical systems, and historical documentation before getting listed.</p>
+          </div>
+        </details>
+
+        <details class="faq-item">
+          <summary class="faq-question">Can I schedule a doorstep test drive?</summary>
+          <div class="faq-answer">
+            <p>Yes! You can choose your preferred car model, select "Book Doorstep Test Drive", and our representative will deliver the vehicle to your home at your scheduled time slot.</p>
+          </div>
+        </details>
+
+        <details class="faq-item">
+          <summary class="faq-question">What financing options are available?</summary>
+          <div class="faq-answer">
+            <p>We partner with over 20+ leading banks and NBFCs to offer instant loan pre-approvals, low interest rates starting from 7.99% p.a., and flexible EMI options up to 7 years.</p>
+          </div>
+        </details>
+      </div>
+    </div>
+  </section>
+
+  <!-- CALL TO ACTION BANNER -->
+  <section class="cta-banner-section">
+    <div class="container">
+      <div class="cta-card">
+        <h2>Ready to Find Your <span class="highlight-text-light">Dream Car?</span></h2>
+        <p>Explore thousands of verified new and used cars with transparent pricing today.</p>
+        <div class="cta-actions">
+          <a href="{% url 'home' %}" class="btn-cta-primary">Explore New Cars</a>
+          <a href="{% url 'usedCar' %}" class="btn-cta-secondary">Browse Used Cars</a>
+        </div>
+      </div>
+    </div>
+  </section>
+{% endblock %}

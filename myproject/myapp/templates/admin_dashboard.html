@@ -1,0 +1,247 @@
+{% extends 'base.html' %}
+{% load static %}
+
+{% block title %}Admin Dashboard - Velmot Drive Control Panel{% endblock %}
+
+{% block body %}
+  <!-- HEADER -->
+  <header class="navbar-header" id="main-header">
+    <div class="container navbar-container">
+      <a href="{% url 'home' %}" class="navbar-logo" id="site-logo">
+        <img src="{% static 'images/logo.png' %}" alt="Velmot Drive Logo">
+      </a>
+
+      <input type="checkbox" id="nav-toggle" class="nav-toggle-checkbox">
+      <label for="nav-toggle" class="hamburger-menu" id="hamburger-icon" aria-label="Toggle navigation">
+        <span class="bar"></span>
+        <span class="bar"></span>
+        <span class="bar"></span>
+      </label>
+
+      <nav class="nav-menu" id="nav-menu">
+        <ul class="nav-list">
+          <li class="nav-item"><a href="{% url 'home' %}" class="nav-link">New Cars</a></li>
+          <li class="nav-item"><a href="{% url 'usedCar' %}" class="nav-link">Used Cars</a></li>
+          <li class="nav-item"><a href="{% url 'compare' %}" class="nav-link">Compare</a></li>
+          <li class="nav-item"><a href="{% url 'news' %}" class="nav-link">News</a></li>
+          <li class="nav-item"><a href="{% url 'more' %}" class="nav-link">More</a></li>
+          <li class="nav-item"><a href="{% url 'contact' %}" class="nav-link">Contact</a></li>
+          {% if user.is_staff %}
+            <li class="nav-item"><a href="{% url 'employee_dashboard' %}" class="nav-link portal-badge employee-portal">Employee Portal</a></li>
+          {% endif %}
+          {% if user.is_superuser %}
+            <li class="nav-item"><a href="{% url 'admin_dashboard' %}" class="nav-link active portal-badge admin-portal">Admin Dashboard</a></li>
+          {% endif %}
+        </ul>
+
+        <div class="nav-actions">
+          <span class="user-greeting">👑 Administrator ({{ user.username }})</span>
+          <a href="{% url 'logout' %}" class="btn-login">Logout</a>
+        </div>
+      </nav>
+    </div>
+  </header>
+
+  <!-- ADMIN DASHBOARD WRAPPER -->
+  <div class="dashboard-wrapper admin-theme">
+    <div class="container">
+
+      <!-- Header Banner -->
+      <div class="dashboard-banner admin-banner">
+        <div>
+          <span class="badge-tag admin-tag">System Administration</span>
+          <h1 class="dashboard-title">Site Administrator Dashboard</h1>
+          <p class="dashboard-sub">Executive overview of users, employees, permissions, and customer messages.</p>
+        </div>
+        <div class="banner-right">
+          <span class="live-clock">⚡ System Status: Active</span>
+        </div>
+      </div>
+
+      <!-- Stat Cards -->
+      <div class="stats-grid">
+        <div class="stat-card">
+          <div class="stat-icon icon-users">👥</div>
+          <div class="stat-details">
+            <span class="stat-value">{{ total_users }}</span>
+            <span class="stat-label">Registered Users</span>
+          </div>
+        </div>
+
+        <div class="stat-card">
+          <div class="stat-icon icon-staff">💼</div>
+          <div class="stat-details">
+            <span class="stat-value">{{ staff_count }}</span>
+            <span class="stat-label">Active Employees</span>
+          </div>
+        </div>
+
+        <div class="stat-card">
+          <div class="stat-icon icon-messages">✉️</div>
+          <div class="stat-details">
+            <span class="stat-value">{{ total_messages }}</span>
+            <span class="stat-label">Total Contact Messages</span>
+          </div>
+        </div>
+
+        <div class="stat-card">
+          <div class="stat-icon icon-pending">⏳</div>
+          <div class="stat-details">
+            <span class="stat-value">{{ pending_messages }}</span>
+            <span class="stat-label">Pending Reviews</span>
+          </div>
+        </div>
+      </div>
+
+      <!-- Two Column Layout: Create Employee + User Management -->
+      <div class="admin-grid-layout">
+
+        <!-- Column 1: Add New Employee Form Card -->
+        <div class="dashboard-card form-card">
+          <div class="dashboard-card-header">
+            <h2 class="card-section-title">➕ Create Employee Account</h2>
+          </div>
+          <form method="POST" action="{% url 'create_employee' %}" class="admin-create-form">
+            {% csrf_token %}
+            <div class="form-group">
+              <label>Username</label>
+              <input type="text" name="username" placeholder="e.g. john_staff" required class="form-input">
+            </div>
+            <div class="form-row">
+              <div class="form-group">
+                <label>First Name</label>
+                <input type="text" name="first_name" placeholder="John" class="form-input">
+              </div>
+              <div class="form-group">
+                <label>Last Name</label>
+                <input type="text" name="last_name" placeholder="Doe" class="form-input">
+              </div>
+            </div>
+            <div class="form-group">
+              <label>Email Address</label>
+              <input type="email" name="email" placeholder="john@velmotdrive.com" required class="form-input">
+            </div>
+            <div class="form-group">
+              <label>Password</label>
+              <input type="password" name="password" placeholder="••••••••" required class="form-input">
+            </div>
+            <button type="submit" class="btn-create-emp">Create Employee Account</button>
+          </form>
+        </div>
+
+        <!-- Column 2: Registered Users Table -->
+        <div class="dashboard-card table-card">
+          <div class="dashboard-card-header">
+            <h2 class="card-section-title">👥 User & Staff Role Management</h2>
+          </div>
+          <div class="table-responsive">
+            <table class="custom-table">
+              <thead>
+                <tr>
+                  <th>User</th>
+                  <th>Email</th>
+                  <th>Joined Date</th>
+                  <th>Role</th>
+                  <th>Toggle Role</th>
+                </tr>
+              </thead>
+              <tbody>
+                {% if users %}
+                  {% for u in users %}
+                    <tr>
+                      <td>
+                        <div class="user-cell">
+                          <strong>{{ u.username }}</strong>
+                          <span class="user-sub">{{ u.first_name }} {{ u.last_name }}</span>
+                        </div>
+                      </td>
+                      <td>{{ u.email|default:"N/A" }}</td>
+                      <td><span class="date-badge">{{ u.date_joined|date:"d M Y" }}</span></td>
+                      <td>
+                        {% if u.is_superuser %}
+                          <span class="role-pill role-admin">👑 Admin</span>
+                        {% elif u.is_staff %}
+                          <span class="role-pill role-staff">💼 Staff</span>
+                        {% else %}
+                          <span class="role-pill role-user">👤 User</span>
+                        {% endif %}
+                      </td>
+                      <td>
+                        {% if u != user %}
+                          <form method="POST" action="{% url 'toggle_staff_status' u.id %}">
+                            {% csrf_token %}
+                            {% if u.is_staff %}
+                              <button type="submit" class="btn-role Demote" title="Revoke Staff Access">Revoke Staff</button>
+                            {% else %}
+                              <button type="submit" class="btn-role Promote" title="Grant Staff Access">Make Staff</button>
+                            {% endif %}
+                          </form>
+                        {% else %}
+                          <span class="text-muted">Self</span>
+                        {% endif %}
+                      </td>
+                    </tr>
+                  {% endfor %}
+                {% else %}
+                  <tr><td colspan="5">No users found.</td></tr>
+                {% endif %}
+              </tbody>
+            </table>
+          </div>
+        </div>
+
+      </div>
+
+      <!-- Messages System Log Table -->
+      <div class="dashboard-card mt-4">
+        <div class="dashboard-card-header">
+          <h2 class="card-section-title">✉️ Customer Enquiries Overview</h2>
+        </div>
+        <div class="table-responsive">
+          <table class="custom-table">
+            <thead>
+              <tr>
+                <th>ID</th>
+                <th>Sender Name</th>
+                <th>Contact</th>
+                <th>Message</th>
+                <th>Status</th>
+                <th>Action</th>
+              </tr>
+            </thead>
+            <tbody>
+              {% if client_messages %}
+                {% for msg in client_messages %}
+                  <tr>
+                    <td><strong>#{{ msg.id }}</strong></td>
+                    <td>{{ msg.name }}</td>
+                    <td>{{ msg.email }} <br><small>{{ msg.phone_number }}</small></td>
+                    <td><div class="message-bubble">{{ msg.message }}</div></td>
+                    <td>
+                      {% if msg.status == 'Pending' %}
+                        <span class="status-pill status-pending">Pending</span>
+                      {% elif msg.status == 'In Progress' %}
+                        <span class="status-pill status-progress">In Progress</span>
+                      {% else %}
+                        <span class="status-pill status-resolved">Resolved</span>
+                      {% endif %}
+                    </td>
+                    <td>
+                      <form method="POST" action="{% url 'delete_message' msg.id %}" onsubmit="return confirm('Delete message?');">
+                        {% csrf_token %}
+                        <button type="submit" class="btn-delete">🗑️ Delete</button>
+                      </form>
+                    </td>
+                  </tr>
+                {% endfor %}
+              {% else %}
+                <tr><td colspan="6" class="text-center p-3">No client messages available.</td></tr>
+              {% endif %}
+            </tbody>
+          </table>
+        </div>
+      </div>
+
+    </div>
+  </div>
+{% endblock %}

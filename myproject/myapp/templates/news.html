@@ -1,0 +1,163 @@
+{% extends 'base.html' %}
+{% load static %}
+
+{% block title %}Automotive News & Expert Reviews | Velmot Drive{% endblock %}
+
+{% block body %}
+  <!-- HEADER -->
+  <header class="navbar-header" id="main-header">
+    <div class="container navbar-container">
+      <a href="{% url 'home' %}" class="navbar-logo" id="site-logo">
+        <img src="{% static 'images/logo.png' %}" alt="Velmot Drive Logo">
+      </a>
+
+      <input type="checkbox" id="nav-toggle" class="nav-toggle-checkbox">
+      <label for="nav-toggle" class="hamburger-menu" id="hamburger-icon" aria-label="Toggle navigation">
+        <span class="bar"></span>
+        <span class="bar"></span>
+        <span class="bar"></span>
+      </label>
+
+      <nav class="nav-menu" id="nav-menu">
+        <ul class="nav-list">
+          <li class="nav-item"><a href="{% url 'home' %}" class="nav-link">New Cars</a></li>
+          <li class="nav-item"><a href="{% url 'usedCar' %}" class="nav-link">Used Cars</a></li>
+          <li class="nav-item"><a href="{% url 'compare' %}" class="nav-link">Compare</a></li>
+          <li class="nav-item"><a href="{% url 'news' %}" class="nav-link active">News</a></li>
+          <li class="nav-item"><a href="{% url 'more' %}" class="nav-link">More</a></li>
+          <li class="nav-item"><a href="{% url 'about' %}" class="nav-link">About</a></li>
+          <li class="nav-item"><a href="{% url 'contact' %}" class="nav-link">Contact</a></li>
+          {% if user.is_staff %}
+            <li class="nav-item"><a href="{% url 'employee_dashboard' %}" class="nav-link portal-badge employee-portal">Employee Portal</a></li>
+          {% endif %}
+          {% if user.is_superuser %}
+            <li class="nav-item"><a href="{% url 'admin_dashboard' %}" class="nav-link portal-badge admin-portal">Admin Dashboard</a></li>
+          {% endif %}
+        </ul>
+
+        <div class="nav-actions">
+          <div class="location-selector" id="location-select-box">
+            <svg class="location-icon" xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+              <path d="M12 2a8 8 0 0 0-8 8c0 5.25 8 12 8 12s8-6.75 8-12a8 8 0 0 0-8-8z"/>
+              <circle cx="12" cy="10" r="3"/>
+            </svg>
+            <select id="location-dropdown" aria-label="Select Location">
+              <option value="mumbai">Mumbai</option>
+              <option value="delhi">New Delhi</option>
+              <option value="bangalore">Bangalore</option>
+              <option value="hyderabad">Hyderabad</option>
+              <option value="pune">Pune</option>
+            </select>
+          </div>
+          {% if user.is_authenticated %}
+            <a href="{% url 'logout' %}" class="btn-login">Logout</a>
+          {% else %}
+            <a href="{% url 'login' %}" class="btn-login">Login</a>
+          {% endif %}
+        </div>
+      </nav>
+    </div>
+  </header>
+
+  <!-- PAGE HERO -->
+  <section class="page-banner">
+    <div class="container page-banner-container">
+      <div class="banner-badge">📰 Daily Auto Updates</div>
+      <h1 class="page-title">Automotive <span class="highlight-text">News &amp; Reviews</span></h1>
+      <p class="page-subtitle">Stay ahead with the latest car launches, EV trends, expert road tests, and industry insights.</p>
+    </div>
+  </section>
+
+  <!-- MAIN NEWS LAYOUT -->
+  <section class="section-padding" style="background: #F8FAFC;">
+    <div class="container">
+      
+      <!-- FEATURED NEWS HERO ARTICLE -->
+      <div class="featured-news-card">
+        <div class="featured-news-image">
+          <span class="card-badge badge-green">Featured Story</span>
+          <img src="{% static 'images/nexon_ev.png' %}" alt="EV Revolution 2026">
+        </div>
+        <div class="featured-news-content">
+          <div class="news-meta">
+            <span class="news-category">EV Revolution</span> • <span>📅 August 2026</span> • <span>⏱️ 5 min read</span>
+          </div>
+          <h2 class="featured-news-title">Electric Vehicle Sales Cross 250,000 Milestone in India for 2026</h2>
+          <p class="featured-news-excerpt">
+            Government incentives, expanding fast-charging infrastructure, and localized battery production have accelerated electric vehicle adoption across tier-1 and tier-2 Indian cities.
+          </p>
+          <button type="button" class="btn-card-action" onclick="readArticle('Electric Vehicle Sales Cross 250,000 Milestone', 'India\'s EV market is experiencing exponential growth with native automakers Tata Motors, Mahindra, and Hyundai leading electric SUV segment.')">Read Full Story &rarr;</button>
+        </div>
+      </div>
+
+      <!-- ARTICLES GRID -->
+      <div class="news-grid mt-4">
+        <!-- Article 1 -->
+        <div class="news-card">
+          <div class="news-card-image">
+            <span class="card-badge">New Launch</span>
+            <img src="{% static 'images/creta.png' %}" alt="Hyundai Creta Facelift">
+          </div>
+          <div class="news-card-body">
+            <div class="news-meta"><span>📅 5 Aug 2026</span> • <span>⏱️ 3 min read</span></div>
+            <h3 class="news-card-title">Hyundai Creta 2026 Facelift Launched with Level-2 ADAS</h3>
+            <p class="news-card-desc">Hyundai introduces 19 advanced safety features, 360-degree camera, and twin 10.25-inch digital screens.</p>
+            <button type="button" class="btn-link-read" onclick="readArticle('Hyundai Creta 2026 Facelift', 'The 2026 Hyundai Creta brings Level-2 ADAS, panoramic sunroof, and 158 bhp turbo petrol powertrain options to Indian buyers.')">Read Article &rarr;</button>
+          </div>
+        </div>
+
+        <!-- Article 2 -->
+        <div class="news-card">
+          <div class="news-card-image">
+            <span class="card-badge badge-green">Safety Award</span>
+            <img src="{% static 'images/nexon.png' %}" alt="Tata Nexon 5 Star">
+          </div>
+          <div class="news-card-body">
+            <div class="news-meta"><span>📅 3 Aug 2026</span> • <span>⏱️ 4 min read</span></div>
+            <h3 class="news-card-title">Tata Nexon Achieves Perfect 5-Star Bharat NCAP Safety Score</h3>
+            <p class="news-card-desc">Tata Motors reinforces its safety leadership as Nexon scores full marks for adult and child occupant protection.</p>
+            <button type="button" class="btn-link-read" onclick="readArticle('Tata Nexon 5-Star Safety', 'Bharat NCAP crash test results confirm Tata Nexon achieved 32 out of 32 points for adult safety.')">Read Article &rarr;</button>
+          </div>
+        </div>
+
+        <!-- Article 3 -->
+        <div class="news-card">
+          <div class="news-card-image">
+            <span class="card-badge badge-orange">Buyer Guide</span>
+            <img src="{% static 'images/city.png' %}" alt="Petrol vs EV">
+          </div>
+          <div class="news-card-body">
+            <div class="news-meta"><span>📅 1 Aug 2026</span> • <span>⏱️ 6 min read</span></div>
+            <h3 class="news-card-title">Petrol vs Electric Car: Complete 5-Year Ownership Cost Analysis</h3>
+            <p class="news-card-desc">We break down fuel costs, battery degradation warranty, service expenses, and resale values over 50,000 kilometers.</p>
+            <button type="button" class="btn-link-read" onclick="readArticle('Petrol vs Electric Ownership', 'Over 5 years and 50,000 km, an EV saves approximately ₹2.8 Lakhs in fuel and maintenance costs compared to petrol SUVs.')">Read Article &rarr;</button>
+          </div>
+        </div>
+      </div>
+
+      <!-- NEWSLETTER SUBSCRIBE BANNER -->
+      <div class="newsletter-banner mt-4">
+        <div class="newsletter-content">
+          <h3>📩 Subscribe to Velmot Drive Daily Digest</h3>
+          <p>Get the latest car reviews, price drops, and exclusive launch alerts directly in your inbox.</p>
+        </div>
+        <form class="newsletter-form" onsubmit="event.preventDefault(); Swal.fire('Subscribed!', 'You are now subscribed to Velmot Drive Daily Digest.', 'success');">
+          <input type="email" placeholder="Enter your email address..." required class="filter-input">
+          <button type="submit" class="btn-filter-search">Subscribe Now</button>
+        </form>
+      </div>
+
+    </div>
+  </section>
+
+  <script>
+    function readArticle(title, text) {
+      Swal.fire({
+        title: title,
+        text: text,
+        icon: 'info',
+        confirmButtonText: 'Close Article'
+      });
+    }
+  </script>
+{% endblock %}

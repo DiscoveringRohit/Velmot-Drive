@@ -1,0 +1,157 @@
+{% extends 'base.html' %}
+{% load static %}
+
+{% block title %}Tools & Services | Velmot Drive Portal{% endblock %}
+
+{% block body %}
+  <!-- HEADER -->
+  <header class="navbar-header" id="main-header">
+    <div class="container navbar-container">
+      <a href="{% url 'home' %}" class="navbar-logo" id="site-logo">
+        <img src="{% static 'images/logo.png' %}" alt="Velmot Drive Logo">
+      </a>
+
+      <input type="checkbox" id="nav-toggle" class="nav-toggle-checkbox">
+      <label for="nav-toggle" class="hamburger-menu" id="hamburger-icon" aria-label="Toggle navigation">
+        <span class="bar"></span>
+        <span class="bar"></span>
+        <span class="bar"></span>
+      </label>
+
+      <nav class="nav-menu" id="nav-menu">
+        <ul class="nav-list">
+          <li class="nav-item"><a href="{% url 'home' %}" class="nav-link">New Cars</a></li>
+          <li class="nav-item"><a href="{% url 'usedCar' %}" class="nav-link">Used Cars</a></li>
+          <li class="nav-item"><a href="{% url 'compare' %}" class="nav-link">Compare</a></li>
+          <li class="nav-item"><a href="{% url 'news' %}" class="nav-link">News</a></li>
+          <li class="nav-item"><a href="{% url 'more' %}" class="nav-link active">More</a></li>
+          <li class="nav-item"><a href="{% url 'about' %}" class="nav-link">About</a></li>
+          <li class="nav-item"><a href="{% url 'contact' %}" class="nav-link">Contact</a></li>
+          {% if user.is_staff %}
+            <li class="nav-item"><a href="{% url 'employee_dashboard' %}" class="nav-link portal-badge employee-portal">Employee Portal</a></li>
+          {% endif %}
+          {% if user.is_superuser %}
+            <li class="nav-item"><a href="{% url 'admin_dashboard' %}" class="nav-link portal-badge admin-portal">Admin Dashboard</a></li>
+          {% endif %}
+        </ul>
+
+        <div class="nav-actions">
+          <div class="location-selector" id="location-select-box">
+            <svg class="location-icon" xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+              <path d="M12 2a8 8 0 0 0-8 8c0 5.25 8 12 8 12s8-6.75 8-12a8 8 0 0 0-8-8z"/>
+              <circle cx="12" cy="10" r="3"/>
+            </svg>
+            <select id="location-dropdown" aria-label="Select Location">
+              <option value="mumbai">Mumbai</option>
+              <option value="delhi">New Delhi</option>
+              <option value="bangalore">Bangalore</option>
+              <option value="hyderabad">Hyderabad</option>
+              <option value="pune">Pune</option>
+            </select>
+          </div>
+          {% if user.is_authenticated %}
+            <a href="{% url 'logout' %}" class="btn-login">Logout</a>
+          {% else %}
+            <a href="{% url 'login' %}" class="btn-login">Login</a>
+          {% endif %}
+        </div>
+      </nav>
+    </div>
+  </header>
+
+  <!-- PAGE HERO -->
+  <section class="page-banner">
+    <div class="container page-banner-container">
+      <div class="banner-badge">🛠️ Comprehensive Auto Ecosystem</div>
+      <h1 class="page-title">Automotive <span class="highlight-text">Tools &amp; Services</span></h1>
+      <p class="page-subtitle">Everything you need for buying, selling, insuring, financing, and servicing your vehicle.</p>
+    </div>
+  </section>
+
+  <!-- SERVICES GRID SECTION -->
+  <section class="section-padding" style="background: #F8FAFC;">
+    <div class="container">
+      
+      <div class="tools-grid">
+        <!-- Tool 1 -->
+        <div class="tool-card">
+          <div class="tool-icon">🧮</div>
+          <h3>Car Loan EMI Calculator</h3>
+          <p>Calculate monthly installments, interest rates, and loan terms for instant pre-approvals.</p>
+          <a href="{% url 'home' %}#hero" class="btn-tool-action">Calculate EMI &rarr;</a>
+        </div>
+
+        <!-- Tool 2 -->
+        <div class="tool-card">
+          <div class="tool-icon">📋</div>
+          <h3>Used Car Valuation</h3>
+          <p>Get instant transparent resale value estimates powered by live market algorithms.</p>
+          <button type="button" class="btn-tool-action" onclick="openValuation()">Check Car Value &rarr;</button>
+        </div>
+
+        <!-- Tool 3 -->
+        <div class="tool-card">
+          <div class="tool-icon">🛡️</div>
+          <h3>Car Insurance Renewal</h3>
+          <p>Compare zero-depreciation car insurance quotes from 15+ leading insurers.</p>
+          <button type="button" class="btn-tool-action" onclick="openInsurance()">Compare Policies &rarr;</button>
+        </div>
+
+        <!-- Tool 4 -->
+        <div class="tool-card">
+          <div class="tool-icon">🔧</div>
+          <h3>Book Car Service</h3>
+          <p>Schedule doorstep periodic maintenance, oil changes, and detailing services.</p>
+          <a href="{% url 'contact' %}" class="btn-tool-action">Book Service &rarr;</a>
+        </div>
+
+        <!-- Tool 5 -->
+        <div class="tool-card">
+          <div class="tool-icon">📍</div>
+          <h3>Dealer &amp; Showroom Locator</h3>
+          <p>Find over 5,000+ verified original equipment manufacturers and car dealers near you.</p>
+          <button type="button" class="btn-tool-action" onclick="locateDealers()">Locate Dealers &rarr;</button>
+        </div>
+
+        <!-- Tool 6 -->
+        <div class="tool-card">
+          <div class="tool-icon">🚘</div>
+          <h3>Sell Your Car Instant Quote</h3>
+          <p>Sell your car in 1 hour with free doorstep inspection and instant bank payment transfer.</p>
+          <a href="{% url 'contact' %}" class="btn-tool-action">Get Instant Quote &rarr;</a>
+        </div>
+      </div>
+
+    </div>
+  </section>
+
+  <!-- INTERACTIVE MODAL SCRIPTS -->
+  <script>
+    function openValuation() {
+      Swal.fire({
+        title: 'Used Car Valuation Tool',
+        html: '<input id="swal-car-model" class="swal2-input" placeholder="Car Model e.g. Swift 2020">' +
+              '<input id="swal-km" class="swal2-input" placeholder="Kilometers Driven e.g. 35000">',
+        focusConfirm: false,
+        confirmButtonText: 'Calculate Value',
+        preConfirm: () => {
+          const model = document.getElementById('swal-car-model').value;
+          if (!model) { Swal.showValidationMessage('Please enter your car model'); }
+          return model;
+        }
+      }).then((result) => {
+        if (result.isConfirmed) {
+          Swal.fire('Estimated Valuation', 'Your car is estimated between ₹ 4.80 - 5.50 Lakhs based on current market demand.', 'success');
+        }
+      });
+    }
+
+    function openInsurance() {
+      Swal.fire('Car Insurance Quotes', 'Zero-depreciation insurance policies start at just ₹2,499/year. Our representative will contact you with 15+ quotes.', 'info');
+    }
+
+    function locateDealers() {
+      Swal.fire('Dealerships Near You', 'We found 48+ verified dealer partners in your selected region. Contact support or check contact section for bookings.', 'success');
+    }
+  </script>
+{% endblock %}
